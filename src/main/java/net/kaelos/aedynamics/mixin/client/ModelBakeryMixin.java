@@ -1,5 +1,6 @@
 package net.kaelos.aedynamics.mixin.client;
 
+import net.kaelos.aedynamics.AED;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
@@ -11,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({ModelBakery.class})
+@Mixin(ModelBakery.class)
 public abstract class ModelBakeryMixin {
-    @Inject(method = {"loadModel"}, at = {@At("HEAD")}, cancellable = true)
+    @Inject(method = "loadModel", at = @At("HEAD"), cancellable = true)
     private void loadModelHook(ResourceLocation id, CallbackInfo ci) {
         UnbakedModel model = this.aedynamics$getUnbakedModel(id);
         if (model != null) {
@@ -24,21 +25,21 @@ public abstract class ModelBakeryMixin {
 
     @Unique
     private UnbakedModel aedynamics$getUnbakedModel(ResourceLocation variantId) {
-        if (!variantId.getNamespace().equals("aedynamics")) {
+        if (!AED.MOD_ID.equals(variantId.getNamespace())) {
             return null;
-        } else if (variantId instanceof ModelResourceLocation) {
-            ModelResourceLocation modelId = (ModelResourceLocation) variantId;
+        }
+
+        if (variantId instanceof ModelResourceLocation modelId) {
             if ("inventory".equals(modelId.getVariant())) {
                 ResourceLocation itemModelId = ResourceLocation.fromNamespaceAndPath(modelId.getNamespace(), "item/" + modelId.getPath());
-                return (UnbakedModel) BuiltInModelHooksAccessor.getBuiltInModels().get(itemModelId);
-            } else {
-                return null;
+                return BuiltInModelHooksAccessor.getBuiltInModels().get(itemModelId);
             }
-        } else {
-            return (UnbakedModel) BuiltInModelHooksAccessor.getBuiltInModels().get(variantId);
+            return null;
         }
+
+        return BuiltInModelHooksAccessor.getBuiltInModels().get(variantId);
     }
 
     @Shadow
-    protected abstract void cacheAndQueueDependencies(ResourceLocation var1, UnbakedModel var2);
+    protected abstract void cacheAndQueueDependencies(ResourceLocation id, UnbakedModel model);
 }

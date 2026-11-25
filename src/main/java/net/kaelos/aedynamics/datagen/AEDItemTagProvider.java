@@ -1,14 +1,11 @@
 package net.kaelos.aedynamics.datagen;
 
 import net.kaelos.aedynamics.AED;
-import net.kaelos.aedynamics.item.AEDItems;
+import net.kaelos.aedynamics.definitions.ModItems;
+import net.kaelos.aedynamics.util.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -25,10 +22,9 @@ public class AEDItemTagProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         tag(Tags.Items.GEMS)
-                .add(AEDItems.EMPIRITIC_CRYSTAL.get());
+                .add(ModItems.EMPIRITIC_CRYSTAL.get());
 
-        TagKey<Item> empiriticCrystalTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "gems/empiritic_crystal"));
-        tag(empiriticCrystalTag)
-                .add(AEDItems.EMPIRITIC_CRYSTAL.get());
+        tag(ModTags.Items.EMPIRITIC_CRYSTAL)
+                .add(ModItems.EMPIRITIC_CRYSTAL.get());
     }
 }

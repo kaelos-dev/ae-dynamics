@@ -1,17 +1,20 @@
 {
   "$schema": "schema.json",
   "includes": ["common/common.json", "common/player_inventory.json"],
-  "background": {
-    "texture": "guis/advanced_pattern_provider.png",
-    "srcRect": [0, 0, 176, 233]
+  "generatedBackground": {
+    "width": 176,
+    "height": 249
   },
   "slots": {
+    "ENCODED_PATTERN": {
+      "left": 8,
+      "top": 45,
+      "grid": "BREAK_AFTER_9COLS"
+    },
     "STORAGE": {
       "left": 8,
-      "top": 117,
-      "grid": "HORIZONTAL",
-      "columns": 9,
-      "rows": 4
+      "top": 133,
+      "grid": "HORIZONTAL"
     }
   },
   "text": {
@@ -30,7 +33,7 @@
       },
       "position": {
         "left": 8,
-        "top": 18
+        "top": 34
       }
     },
     "interface_stored_items": {
@@ -39,7 +42,7 @@
       },
       "position": {
         "left": 8,
-        "top": 106
+        "top": 122
       }
     }
   },

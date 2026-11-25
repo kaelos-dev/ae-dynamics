@@ -5,6 +5,8 @@ import appeng.api.parts.IPartCollisionHelper;
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.IPartModel;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.upgrades.IUpgradeInventory;
+import appeng.api.upgrades.IUpgradeableObject;
 import appeng.api.util.AECableType;
 import appeng.items.parts.PartModels;
 import appeng.menu.locator.MenuLocators;
@@ -14,7 +16,7 @@ import appeng.util.SettingsFrom;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogic;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogicHost;
-import net.kaelos.aedynamics.item.AEDItems;
+import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
-public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedPatternProviderLogicHost {
+public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedPatternProviderLogicHost, IUpgradeableObject {
     public static final ResourceLocation MODEL_BASE = ResourceLocation.fromNamespaceAndPath(AED.MOD_ID,
             "part/advanced_pattern_provider_base");
 
@@ -64,6 +66,11 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
     }
 
     @Override
+    public IUpgradeInventory getUpgrades() {
+        return this.logic.getUpgrades();
+    }
+
+    @Override
     public AdvancedPatternProviderLogic getLogic() {
         return logic;
     }
@@ -71,9 +78,8 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
     @Override
     public EnumSet<Direction> getTargets() {
         if (this.getSide() == null) {
-            return null;
+            return EnumSet.noneOf(Direction.class);
         }
-
         return EnumSet.of(this.getSide());
     }
 
@@ -89,7 +95,7 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
 
     @Override
     public ItemStack getMainMenuIcon() {
-        return new ItemStack(AEDItems.ADVANCED_PATTERN_PROVIDER.get());
+        return new ItemStack(ModItems.ADVANCED_PATTERN_PROVIDER.get());
     }
 
     @Override
@@ -136,7 +142,6 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
     @Override
     public void exportSettings(SettingsFrom mode, CompoundTag output) {
         super.exportSettings(mode, output);
-
         if (mode == SettingsFrom.MEMORY_CARD) {
             logic.exportSettings(output);
         }
@@ -145,7 +150,6 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
     @Override
     public void importSettings(SettingsFrom mode, CompoundTag input, @Nullable Player player) {
         super.importSettings(mode, input, player);
-
         if (mode == SettingsFrom.MEMORY_CARD) {
             logic.importSettings(input, player);
         }
@@ -161,7 +165,6 @@ public class AdvancedPatternProviderPart extends AEBasePart implements AdvancedP
         if (!player.getCommandSenderWorld().isClientSide()) {
             openMenu(player, MenuLocators.forPart(this));
         }
-
         return true;
     }
 

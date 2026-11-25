@@ -13,7 +13,6 @@ import appeng.items.contents.CellConfig;
 import appeng.util.ConfigInventory;
 import appeng.util.InteractionUtil;
 import net.kaelos.aedynamics.AED;
-import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -33,6 +32,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class UnlimitedStorageCell extends Item implements IBasicCellItem {
+    private static final String TAG_FUZZY_MODE = "FuzzyMode";
+    private static final String TAG_ITEM_COUNT = "ic";
+    private static final String TAG_STACK_AMOUNTS = "amts";
+
     protected final ItemLike coreItem;
     protected final ItemLike housingItem;
     protected final double idleDrain;
@@ -77,21 +80,21 @@ public class UnlimitedStorageCell extends Item implements IBasicCellItem {
 
     @Override
     public FuzzyMode getFuzzyMode(ItemStack is) {
-        final String fz = is.getOrCreateTag().getString("FuzzyMode");
+        final String fz = is.getOrCreateTag().getString(TAG_FUZZY_MODE);
         if (fz.isEmpty()) {
             return FuzzyMode.IGNORE_ALL;
         }
 
         try {
             return FuzzyMode.valueOf(fz);
-        } catch (Throwable t) {
+        } catch (IllegalArgumentException e) {
             return FuzzyMode.IGNORE_ALL;
         }
     }
 
     @Override
     public void setFuzzyMode(ItemStack is, FuzzyMode fzMode) {
-        is.getOrCreateTag().putString("FuzzyMode", fzMode.name());
+        is.getOrCreateTag().putString(TAG_FUZZY_MODE, fzMode.name());
     }
 
     @Override
@@ -106,8 +109,11 @@ public class UnlimitedStorageCell extends Item implements IBasicCellItem {
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
-        this.disassembleDrive(player.getItemInHand(hand), level, player);
-        return new InteractionResultHolder<>(InteractionResult.sidedSuccess(level.isClientSide()), player.getItemInHand(hand));
+        ItemStack stack = player.getItemInHand(hand);
+        if (this.disassembleDrive(stack, level, player)) {
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+        }
+        return InteractionResultHolder.pass(stack);
     }
 
     private boolean disassembleDrive(ItemStack stack, Level level, Player player) {
@@ -155,20 +161,20 @@ public class UnlimitedStorageCell extends Item implements IBasicCellItem {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-
         CompoundTag tag = stack.getTag();
         long storedItemCount = 0;
         int storedTypes = 0;
 
         if (tag != null) {
-            storedItemCount = tag.getLong("ic");
+            storedItemCount = tag.getLong(TAG_ITEM_COUNT);
 
-            if (tag.contains("amts")) {
-                storedTypes = tag.getLongArray("amts").length;
+            if (tag.contains(TAG_STACK_AMOUNTS)) {
+                storedTypes = tag.getLongArray(TAG_STACK_AMOUNTS).length;
             }
         }
 
-        long bytesForItems = (storedItemCount + 7) / 8;
+        int amountPerByte = this.keyType.getAmountPerByte();
+        long bytesForItems = (storedItemCount + amountPerByte - 1) / amountPerByte;
         long bytesForTypes = (long) storedTypes * this.getBytesPerType(stack);
         long totalUsedBytes = bytesForItems + bytesForTypes;
         tooltip.add(Tooltips.bytesUsed(totalUsedBytes, this.totalBytes));

@@ -3,11 +3,12 @@ package net.kaelos.aedynamics.entity.crafting;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.orientation.BlockOrientation;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.IUpgradeableObject;
 import appeng.block.crafting.PushDirection;
 import appeng.blockentity.grid.AENetworkBlockEntity;
 import appeng.util.SettingsFrom;
-import net.kaelos.aedynamics.block.AEDBlocks;
+import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.block.crafting.AdvancedPatternProviderBlock;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogic;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogicHost;
@@ -59,7 +60,6 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
         if (pushDirection == null) {
             return EnumSet.allOf(Direction.class);
         }
-
         return EnumSet.complementOf(EnumSet.of(pushDirection));
     }
 
@@ -114,6 +114,11 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
     }
 
     @Override
+    public IUpgradeInventory getUpgrades() {
+        return this.logic.getUpgrades();
+    }
+
+    @Override
     public AdvancedPatternProviderLogic getLogic() {
         return logic;
     }
@@ -130,13 +135,12 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
 
     @Override
     public AEItemKey getTerminalIcon() {
-        return AEItemKey.of(AEDBlocks.ADVANCED_PATTERN_PROVIDER.get());
+        return AEItemKey.of(ModBlocks.ADVANCED_PATTERN_PROVIDER.get());
     }
 
     @Override
     public void exportSettings(SettingsFrom mode, CompoundTag output, @org.jetbrains.annotations.Nullable Player player) {
         super.exportSettings(mode, output, player);
-
         if (mode == SettingsFrom.MEMORY_CARD) {
             logic.exportSettings(output);
 
@@ -148,7 +152,6 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
     @Override
     public void importSettings(SettingsFrom mode, CompoundTag input, @org.jetbrains.annotations.Nullable Player player) {
         super.importSettings(mode, input, player);
-
         if (mode == SettingsFrom.MEMORY_CARD) {
             logic.importSettings(input, player);
 
@@ -170,13 +173,12 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
         if (lo.isPresent()) {
             return lo;
         }
-
         return super.getCapability(cap, side);
     }
 
     @Override
     public ItemStack getMainMenuIcon() {
-        return new ItemStack(AEDBlocks.ADVANCED_PATTERN_PROVIDER.get());
+        return new ItemStack(ModBlocks.ADVANCED_PATTERN_PROVIDER.get());
     }
 
     @Override

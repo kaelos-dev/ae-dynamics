@@ -1,11 +1,10 @@
 package net.kaelos.aedynamics;
 
-import net.kaelos.aedynamics.block.AEDBlocks;
-import net.kaelos.aedynamics.entity.AEDEntities;
-import net.kaelos.aedynamics.item.AEDCreativeModeTabs;
-import net.kaelos.aedynamics.item.AEDItems;
-import net.kaelos.aedynamics.menu.AEDMenuTypes;
-import net.minecraftforge.common.MinecraftForge;
+import net.kaelos.aedynamics.definitions.ModBlocks;
+import net.kaelos.aedynamics.definitions.ModBlockEntities;
+import net.kaelos.aedynamics.definitions.ModCreativeModeTabs;
+import net.kaelos.aedynamics.definitions.ModItems;
+import net.kaelos.aedynamics.definitions.ModMenus;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -18,16 +17,15 @@ public class AED {
 
     public AED(final FMLJavaModLoadingContext context) {
         IEventBus eventBus = context.getModEventBus();
-        MinecraftForge.EVENT_BUS.register(this);
 
-        AEDItems.register(eventBus);
-        AEDCreativeModeTabs.register(eventBus);
-        AEDBlocks.register(eventBus);
-        AEDEntities.register(eventBus);
+        ModItems.register(eventBus);
+        ModCreativeModeTabs.register(eventBus);
+        ModBlocks.register(eventBus);
+        ModBlockEntities.register(eventBus);
 
         eventBus.addListener((RegisterEvent event) -> {
             if (event.getRegistryKey().equals(ForgeRegistries.Keys.MENU_TYPES)) {
-                AEDMenuTypes.init(event);
+                ModMenus.init(event);
             }
         });
     }

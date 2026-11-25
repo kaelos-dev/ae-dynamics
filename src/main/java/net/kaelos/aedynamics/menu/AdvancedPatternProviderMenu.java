@@ -4,7 +4,7 @@ import appeng.api.config.LockCraftingMode;
 import appeng.api.config.Settings;
 import appeng.api.config.YesNo;
 import appeng.api.stacks.GenericStack;
-import appeng.helpers.externalstorage.GenericStackInv;
+import appeng.helpers.patternprovider.PatternProviderReturnInventory;
 import appeng.menu.AEBaseMenu;
 import appeng.menu.SlotSemantics;
 import appeng.menu.guisync.GuiSync;
@@ -13,20 +13,13 @@ import appeng.menu.slot.AppEngSlot;
 import appeng.menu.slot.RestrictedInputSlot;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogic;
 import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderLogicHost;
-import net.kaelos.aedynamics.helpers.patternprovider.AdvancedPatternProviderReturnInventory;
-import net.kaelos.aedynamics.item.AEDItems;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
-
-import java.lang.reflect.Field;
 
 public class AdvancedPatternProviderMenu extends AEBaseMenu {
     public static final MenuType<AdvancedPatternProviderMenu> TYPE = MenuTypeBuilder
-            .create((id, inv, host) -> new AdvancedPatternProviderMenu(id, inv, host),
-                    AdvancedPatternProviderLogicHost.class)
+            .create((id, inv, host) -> new AdvancedPatternProviderMenu(id, inv, host), AdvancedPatternProviderLogicHost.class)
             .build("advanced_pattern_provider");
 
     protected final AdvancedPatternProviderLogic logic;
@@ -54,9 +47,7 @@ public class AdvancedPatternProviderMenu extends AEBaseMenu {
 
         var upgrades = logic.getUpgrades();
         for (int i = 0; i < upgrades.size(); i++) {
-            var upgradeSlot = new AppEngSlot(upgrades, i);
-            setSlotPosition(upgradeSlot, 180, 8 + (i * 18));
-            this.addSlot(upgradeSlot, SlotSemantics.UPGRADE);
+            this.addSlot(new RestrictedInputSlot(RestrictedInputSlot.PlacableItemType.UPGRADES, upgrades, i), SlotSemantics.UPGRADE);
         }
 
         var patternInv = logic.getPatternInv();
@@ -64,47 +55,23 @@ public class AdvancedPatternProviderMenu extends AEBaseMenu {
             var slot = new RestrictedInputSlot(RestrictedInputSlot.PlacableItemType.ENCODED_PATTERN, patternInv, i) {
                 @Override
                 public boolean isActive() {
-                    int capacityCards = logic.getUpgrades().getInstalledUpgrades(AEDItems.EXPANSION_CARD.get());
-                    int maxActiveSlots = 18 + (capacityCards * 9);
-                    return this.getSlotIndex() < maxActiveSlots;
+                    return this.getSlotIndex() < logic.getMaxActiveSlots();
                 }
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    if (!this.isActive()) {
-                        return false;
-                    }
-                    return super.mayPlace(stack);
+                    return this.isActive() && super.mayPlace(stack);
                 }
             };
-
-            int col = i % 9;
-            int row = i / 9;
-            setSlotPosition(slot, 8 + col * 18, 29 + row * 18);
 
             this.addSlot(slot, SlotSemantics.ENCODED_PATTERN);
         }
 
         var returnInv = logic.getReturnInv().createMenuWrapper();
-        for (int i = 0; i < 9; i++) {
-            if (i < returnInv.size())  {
+        for (int i = 0; i < PatternProviderReturnInventory.NUMBER_OF_SLOTS; i++) {
+            if (i < returnInv.size()) {
                 this.addSlot(new AppEngSlot(returnInv, i), SlotSemantics.STORAGE);
             }
-        }
-    }
-
-    private void setSlotPosition(Slot slot, int x, int y) {
-        try {
-            Field xField = ObfuscationReflectionHelper.findField(Slot.class, "f_40220_");
-            Field yField = ObfuscationReflectionHelper.findField(Slot.class, "f_40221_");
-
-            xField.setAccessible(true);
-            yField.setAccessible(true);
-
-            xField.setInt(slot, x);
-            yField.setInt(slot, y);
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
@@ -119,10 +86,6 @@ public class AdvancedPatternProviderMenu extends AEBaseMenu {
         }
 
         super.broadcastChanges();
-    }
-
-    public GenericStackInv getReturnInv() {
-        return logic.getReturnInv();
     }
 
     public YesNo getBlockingMode() {

@@ -6,12 +6,12 @@ import appeng.client.render.crafting.UnitBakedModel;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
@@ -51,7 +51,7 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
             case STORAGE_1024K -> textureGetter.apply(STORAGE_1024K_LIGHT);
             case STORAGE_4096K -> textureGetter.apply(STORAGE_4096K_LIGHT);
             case STORAGE_16384K -> textureGetter.apply(STORAGE_16384K_LIGHT);
-            case STORAGE_65536 -> textureGetter.apply(STORAGE_65536K_LIGHT);
+            case STORAGE_65536K -> textureGetter.apply(STORAGE_65536K_LIGHT);
             case STORAGE_262144K -> textureGetter.apply(STORAGE_262144K_LIGHT);
             default -> throw new IllegalArgumentException(
                     "Crafting unit type " + this.type + " does not use a light texture.");
@@ -71,7 +71,8 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
                     return CUTOUT;
                 }
             };
-            case STORAGE_1024K, STORAGE_4096K, STORAGE_16384K, STORAGE_65536, STORAGE_262144K -> new LightBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(LIGHT_BASE), this.getLightMaterial(spriteGetter)) {
+
+            case STORAGE_1024K, STORAGE_4096K, STORAGE_16384K, STORAGE_65536K, STORAGE_262144K -> new LightBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(LIGHT_BASE), this.getLightMaterial(spriteGetter)) {
                 @Override
                 public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
                     return CUTOUT;
@@ -80,8 +81,9 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
         };
     }
 
+    @SuppressWarnings("deprecation")
     private static Material texture(String name) {
-        Material material = new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
+        Material material = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
         MATERIALS.add(material);
         return material;
     }

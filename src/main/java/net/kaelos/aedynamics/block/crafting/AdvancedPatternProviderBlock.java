@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatternProviderBlockEntity> {
-    public static EnumProperty<PushDirection> PUSH_DIRECTION = EnumProperty.create("push_direction", PushDirection.class);
+    public static final EnumProperty<PushDirection> PUSH_DIRECTION = EnumProperty.create("push_direction", PushDirection.class);
 
     public AdvancedPatternProviderBlock() {
         super(metalProps());
@@ -36,6 +36,7 @@ public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatt
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void neighborChanged(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos, boolean isMoving) {
         var be = this.getBlockEntity(level, pos);
         if (be != null) {
