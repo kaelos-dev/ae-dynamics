@@ -22,7 +22,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatternProviderBlockEntity> {
-    public static final EnumProperty<PushDirection> PUSH_DIRECTION = EnumProperty.create("push_direction", PushDirection.class);
+    public static final EnumProperty<PushDirection> PUSH_DIRECTION =
+            EnumProperty.create("push_direction", PushDirection.class);
 
     public AdvancedPatternProviderBlock() {
         super(metalProps());
@@ -37,7 +38,10 @@ public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatt
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborChanged(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(
+            @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block block,
+            @NotNull BlockPos fromPos, boolean isMoving
+    ) {
         var be = this.getBlockEntity(level, pos);
         if (be != null) {
             be.getLogic().updateRedstoneState();
@@ -45,7 +49,9 @@ public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatt
     }
 
     @Override
-    public InteractionResult onActivated(Level level, BlockPos pos, Player player, InteractionHand hand, @Nullable ItemStack heldItem, BlockHitResult hit) {
+    public InteractionResult onActivated(
+            Level level, BlockPos pos, Player player, InteractionHand hand, @Nullable ItemStack heldItem, BlockHitResult hit
+    ) {
         if (InteractionUtil.isInAlternateUseMode(player)) {
             return InteractionResult.PASS;
         }
@@ -60,7 +66,6 @@ public class AdvancedPatternProviderBlock extends AEBaseEntityBlock<AdvancedPatt
             if (!level.isClientSide()) {
                 be.openMenu(player, MenuLocators.forBlockEntity(be));
             }
-
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
 

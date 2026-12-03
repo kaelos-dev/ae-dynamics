@@ -1,5 +1,6 @@
 package net.kaelos.aedynamics.definitions;
 
+import appeng.block.crafting.CraftingUnitBlock;
 import net.kaelos.aedynamics.AED;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -18,40 +19,17 @@ public class ModCreativeModeTabs {
                     .title(Component.translatable("itemGroup." + AED.MOD_ID + ".main"))
                     .icon(() -> new ItemStack(ModItems.ADVANCED_ITEM_CELL_HOUSING.get()))
                     .displayItems((displayParameters, output) -> {
-                        output.accept(ModItems.ELECTRITE_DUST.get());
-                        output.accept(ModItems.ELECTRITE_INGOT.get());
-
-                        output.accept(ModItems.EMPIRITIC_CRYSTAL.get());
-                        output.accept(ModItems.EMPIRITIC_DUST.get());
-                        output.accept(ModItems.PRINTED_EMPIRITIC_PROCESSOR.get());
-                        output.accept(ModItems.EMPIRITIC_PROCESSOR.get());
-
-                        output.accept(ModItems.MOLECULAR_STACK_CARD.get());
-                        output.accept(ModItems.ADVANCED_SPEED_CARD.get());
-                        output.accept(ModItems.EXPANSION_CARD.get());
-
-                        output.accept(ModItems.CELL_COMPONENT_1024K.get());
-                        output.accept(ModItems.CELL_COMPONENT_4096K.get());
-                        output.accept(ModItems.CELL_COMPONENT_16384K.get());
-                        output.accept(ModItems.CELL_COMPONENT_65536K.get());
-                        output.accept(ModItems.CELL_COMPONENT_262144K.get());
-                        output.accept(ModItems.ADVANCED_ITEM_CELL_HOUSING.get());
-
-                        output.accept(ModItems.ITEM_STORAGE_CELL_1024K.get());
-                        output.accept(ModItems.ITEM_STORAGE_CELL_4096K.get());
-                        output.accept(ModItems.ITEM_STORAGE_CELL_16384K.get());
-                        output.accept(ModItems.ITEM_STORAGE_CELL_65536K.get());
-                        output.accept(ModItems.ITEM_STORAGE_CELL_262144K.get());
-
-                        output.accept(ModBlocks.ADVANCED_CRAFTING_UNIT.get());
-                        output.accept(ModBlocks.CRAFTING_STORAGE_1024K.get());
-                        output.accept(ModBlocks.CRAFTING_STORAGE_4096K.get());
-                        output.accept(ModBlocks.CRAFTING_STORAGE_16384K.get());
-                        output.accept(ModBlocks.CRAFTING_STORAGE_65536K.get());
-                        output.accept(ModBlocks.CRAFTING_STORAGE_262144K.get());
+                        ModItems.getGroup(ModItems.ItemGroup.COMPONENT).forEach(output::accept);
+                        ModItems.getGroup(ModItems.ItemGroup.CELL).forEach(output::accept);
+                        ModItems.getGroup(ModItems.ItemGroup.CARD).forEach(output::accept);
+                        ModItems.getGroup(ModItems.ItemGroup.EXTREME).forEach(output::accept);
 
                         output.accept(ModBlocks.ADVANCED_PATTERN_PROVIDER.get());
                         output.accept(ModItems.ADVANCED_PATTERN_PROVIDER.get());
+                        output.accept(ModBlocks.ADVANCED_CRAFTING_MONITOR.get());
+                        output.accept(ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get());
+
+                        ModBlocks.getBlocks(CraftingUnitBlock.class).forEach(output::accept);
                     }).build());
 
     public static void register(IEventBus eventBus) {

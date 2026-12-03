@@ -24,7 +24,6 @@ run-data
 src/generated
 src/main/resources/META-INF
 src/main/resources/pack.mcmeta
-src/main/resources/logo.png
 
 # Files from Forge MDK
 forge*changelog.txt

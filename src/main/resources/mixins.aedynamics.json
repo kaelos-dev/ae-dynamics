@@ -6,15 +6,16 @@
   "refmap": "mixins.aedynamics.refmap.json",
   "mixins": [
     "BasicCellInventoryMixin",
+    "CraftingCPUClusterMixin",
     "InscriberBlockEntityMixin",
     "IOBusPartMixin",
     "IOPortBlockEntityMixin",
     "MolecularAssemblerBlockEntityMixin"
-
   ],
   "client": [
     "client.BuiltInModelHooksAccessor",
-    "client.ModelBakeryMixin"
+    "client.ModelBakeryMixin",
+    "client.StyleManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

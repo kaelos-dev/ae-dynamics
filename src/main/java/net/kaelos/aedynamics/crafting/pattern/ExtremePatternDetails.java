@@ -1,0 +1,159 @@
+package net.kaelos.aedynamics.crafting.pattern;
+
+import appeng.api.crafting.IPatternDetails;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import appeng.api.stacks.GenericStack;
+import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public class ExtremePatternDetails implements IPatternDetails {
+    public static final String NBT_RECIPE = "recipe";
+    public static final String NBT_INPUTS = "in";
+    public static final String NBT_OUTPUT = "out";
+    public static final String NBT_SLOT = "slot";
+
+    private final AEItemKey definition;
+    private final ResourceLocation recipeId;
+    private final Recipe<Container> recipe;
+    private final int[] inputSlots;
+    private final IInput[] inputs;
+    private final GenericStack[] outputs;
+
+    public ExtremePatternDetails(AEItemKey definition, Level level) {
+        this.definition = Objects.requireNonNull(definition, "definition");
+        CompoundTag tag = definition.getTag();
+        if (tag == null || !tag.contains(NBT_RECIPE, Tag.TAG_STRING)) {
+            throw new IllegalArgumentException("Missing recipe id in extreme pattern NBT");
+        }
+
+        this.recipeId = ResourceLocation.tryParse(tag.getString(NBT_RECIPE));
+        this.recipe = ExtremeRecipeHelper.findRecipeById(level, this.recipeId)
+                .orElseThrow(() -> new IllegalStateException("Unknown extreme crafting recipe: " + this.recipeId));
+
+        ListTag inList = tag.getList(NBT_INPUTS, Tag.TAG_COMPOUND);
+        List<Integer> slotList = new ArrayList<>();
+        List<IInput> inputList = new ArrayList<>();
+
+        for (int i = 0; i < inList.size(); i++) {
+            CompoundTag entry = inList.getCompound(i);
+            int slot = entry.getInt(NBT_SLOT);
+            if (slot < 0 || slot >= ExtremeRecipeHelper.GRID_SLOTS) {
+                continue;
+            }
+
+            ItemStack stack = ItemStack.of(entry);
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            AEItemKey key = AEItemKey.of(stack);
+            if (key == null) {
+                continue;
+            }
+
+            slotList.add(slot);
+            inputList.add(new SlotInput(key));
+        }
+
+        if (inputList.isEmpty()) {
+            throw new IllegalStateException("Extreme pattern has no inputs");
+        }
+
+        this.inputSlots = slotList.stream().mapToInt(Integer::intValue).toArray();
+        this.inputs = inputList.toArray(IInput[]::new);
+
+        ItemStack outStack = ItemStack.of(tag.getCompound(NBT_OUTPUT));
+        if (outStack.isEmpty()) {
+            outStack = this.recipe.getResultItem(level.registryAccess()).copy();
+        }
+
+        AEItemKey outKey = AEItemKey.of(outStack);
+        if (outKey == null || outStack.isEmpty()) {
+            throw new IllegalStateException("Extreme pattern has empty output");
+        }
+
+        this.outputs = new GenericStack[]{new GenericStack(outKey, outStack.getCount())};
+    }
+
+    @Override
+    public AEItemKey getDefinition() {
+        return this.definition;
+    }
+
+    @Override
+    public IInput[] getInputs() {
+        return this.inputs;
+    }
+
+    @Override
+    public GenericStack[] getOutputs() {
+        return this.outputs;
+    }
+
+    @Override
+    public boolean supportsPushInputsToExternalInventory() {
+        return false;
+    }
+
+    public int getInputSlot(int inputIndex) {
+        return this.inputSlots[inputIndex];
+    }
+
+    public ItemStack assemble(CraftingContainer container, Level level) {
+        if (!this.recipe.matches(container, level)) {
+            return ItemStack.EMPTY;
+        }
+        return this.recipe.assemble(container, level.registryAccess());
+    }
+
+    public NonNullList<ItemStack> getRemainingItems(CraftingContainer container) {
+        return this.recipe.getRemainingItems(container);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof ExtremePatternDetails other && other.definition.equals(this.definition);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.definition.hashCode();
+    }
+
+    private record SlotInput(AEItemKey key) implements IInput {
+        @Override
+        public GenericStack[] getPossibleInputs() {
+            return new GenericStack[]{new GenericStack(this.key, 1)};
+        }
+
+        @Override
+        public long getMultiplier() {
+            return 1;
+        }
+
+        @Override
+        public boolean isValid(AEKey input, Level level) {
+            return this.key.equals(input);
+        }
+
+        @Override
+        public @Nullable AEKey getRemainingKey(AEKey template) {
+            return null;
+        }
+    }
+}

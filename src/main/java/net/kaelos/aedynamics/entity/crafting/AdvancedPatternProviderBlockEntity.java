@@ -100,7 +100,6 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
     @Override
     public void loadTag(CompoundTag data) {
         super.loadTag(data);
-
         if (data.getBoolean("omniDirectional")) {
             pendingPushDirectionChange = PushDirection.ALL;
         } else if (data.contains("forward", CompoundTag.TAG_STRING)) {
@@ -160,7 +159,8 @@ public class AdvancedPatternProviderBlockEntity extends AENetworkBlockEntity imp
                 if (pushDirection >= 0 && pushDirection < PushDirection.values().length) {
                     var level = getLevel();
                     if (level != null) {
-                        level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(AdvancedPatternProviderBlock.PUSH_DIRECTION, PushDirection.values()[pushDirection]));
+                        level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(AdvancedPatternProviderBlock.PUSH_DIRECTION,
+                                PushDirection.values()[pushDirection]));
                     }
                 }
             }

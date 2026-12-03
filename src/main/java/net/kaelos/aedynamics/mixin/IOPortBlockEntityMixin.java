@@ -19,7 +19,7 @@ public abstract class IOPortBlockEntityMixin {
             )
     )
     private long modifyItemsToMove(long originalItemsToMove) {
-        int speedCards = this.getUpgrades().getInstalledUpgrades(ModItems.ADVANCED_SPEED_CARD.get());
+        int speedCards = this.getUpgrades().getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get());
         return (speedCards > 0) ? Integer.MAX_VALUE : originalItemsToMove;
     }
 }

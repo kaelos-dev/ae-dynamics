@@ -2,7 +2,9 @@ package net.kaelos.aedynamics.client.render;
 
 import appeng.client.render.crafting.AbstractCraftingUnitModelProvider;
 import appeng.client.render.crafting.LightBakedModel;
+import appeng.client.render.crafting.MonitorBakedModel;
 import appeng.client.render.crafting.UnitBakedModel;
+import appeng.core.AppEng;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
 import net.minecraft.client.renderer.RenderType;
@@ -17,9 +19,7 @@ import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.function.Function;
 
 public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModelProvider<AdvancedCraftingUnitType> {
@@ -31,11 +31,12 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
     protected static final Material RING_SIDE_VER = texture("ring_side_ver");
     protected static final Material UNIT_BASE = texture("unit_base");
     protected static final Material LIGHT_BASE = texture("light_base");
-    protected static final Material STORAGE_1024K_LIGHT = texture("crafting_storage_1024k_light");
-    protected static final Material STORAGE_4096K_LIGHT = texture("crafting_storage_4096k_light");
-    protected static final Material STORAGE_16384K_LIGHT = texture("crafting_storage_16384k_light");
-    protected static final Material STORAGE_65536K_LIGHT = texture("crafting_storage_65536k_light");
-    protected static final Material STORAGE_262144K_LIGHT = texture("crafting_storage_262144k_light");
+    protected static final Material MONITOR_BASE = ae2Texture("monitor_base");
+    protected static final Material MONITOR_LIGHT_DARK = ae2Texture("monitor_light_dark");
+    protected static final Material MONITOR_LIGHT_MEDIUM = ae2Texture("monitor_light_medium");
+    protected static final Material MONITOR_LIGHT_BRIGHT = ae2Texture("monitor_light_bright");
+
+    private static final Map<AdvancedCraftingUnitType, Material> LIGHT_MATERIALS = new EnumMap<>(AdvancedCraftingUnitType.class);
 
     public AdvancedCraftingUnitModelProvider(AdvancedCraftingUnitType type) {
         super(type);
@@ -47,15 +48,11 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
     }
 
     public TextureAtlasSprite getLightMaterial(Function<Material, TextureAtlasSprite> textureGetter) {
-        return switch (this.type) {
-            case STORAGE_1024K -> textureGetter.apply(STORAGE_1024K_LIGHT);
-            case STORAGE_4096K -> textureGetter.apply(STORAGE_4096K_LIGHT);
-            case STORAGE_16384K -> textureGetter.apply(STORAGE_16384K_LIGHT);
-            case STORAGE_65536K -> textureGetter.apply(STORAGE_65536K_LIGHT);
-            case STORAGE_262144K -> textureGetter.apply(STORAGE_262144K_LIGHT);
-            default -> throw new IllegalArgumentException(
-                    "Crafting unit type " + this.type + " does not use a light texture.");
-        };
+        Material material = LIGHT_MATERIALS.get(this.type);
+        if (material == null) {
+            throw new IllegalArgumentException("Crafting unit type " + this.type + " does not use a light texture.");
+        }
+        return textureGetter.apply(material);
     }
 
     @Override
@@ -72,7 +69,21 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
                 }
             };
 
-            case STORAGE_1024K, STORAGE_4096K, STORAGE_16384K, STORAGE_65536K, STORAGE_262144K -> new LightBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(LIGHT_BASE), this.getLightMaterial(spriteGetter)) {
+            case MONITOR -> new MonitorBakedModel(
+                    ringCorner, ringSideHor, ringSideVer,
+                    spriteGetter.apply(UNIT_BASE),
+                    spriteGetter.apply(MONITOR_BASE),
+                    spriteGetter.apply(MONITOR_LIGHT_DARK),
+                    spriteGetter.apply(MONITOR_LIGHT_MEDIUM),
+                    spriteGetter.apply(MONITOR_LIGHT_BRIGHT)
+            ) {
+                @Override
+                public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
+                    return CUTOUT;
+                }
+            };
+
+            default -> new LightBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(LIGHT_BASE), this.getLightMaterial(spriteGetter)) {
                 @Override
                 public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
                     return CUTOUT;
@@ -86,5 +97,20 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
         Material material = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
         MATERIALS.add(material);
         return material;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Material ae2Texture(String name) {
+        Material material = new Material(TextureAtlas.LOCATION_BLOCKS, AppEng.makeId("block/crafting/" + name));
+        MATERIALS.add(material);
+        return material;
+    }
+
+    static {
+        for (var type : AdvancedCraftingUnitType.values()) {
+            if (type != AdvancedCraftingUnitType.UNIT && type != AdvancedCraftingUnitType.MONITOR) {
+                LIGHT_MATERIALS.put(type, texture(type.getId() + "_light"));
+            }
+        }
     }
 }

@@ -13,6 +13,7 @@ import appeng.core.definitions.AEItems;
 import appeng.recipes.handlers.InscriberProcessType;
 import appeng.recipes.handlers.InscriberRecipe;
 import appeng.util.inv.AppEngInternalInventory;
+import net.kaelos.aedynamics.config.ModConfig;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -54,13 +55,13 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
     )
     private void onTickingRequest(IGridNode node, int ticksSinceLastCall, CallbackInfoReturnable<TickRateModulation> cir) {
         int molecularStackCard = this.getUpgrades().getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get());
-        int advancedSpeedCard = this.getUpgrades().getInstalledUpgrades(ModItems.ADVANCED_SPEED_CARD.get());
+        int advancedSpeedCard = this.getUpgrades().getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get());
 
         if (molecularStackCard == 0 && advancedSpeedCard == 0) {
             return;
         }
 
-        int maxBatchSize = (molecularStackCard > 0) ? 64 : 1;
+        int maxBatchSize = (molecularStackCard > 0) ? ModConfig.INSCRIBER_MOLECULAR_STACK_MAX_BATCH.get() : 1;
 
         if (this.isSmash()) {
             if (advancedSpeedCard > 0) {
@@ -110,7 +111,7 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
                 final int powerConsumption;
                 if (advancedSpeedCard > 0) {
                     speedFactor = this.getMaxProcessingTime();
-                    powerConsumption = 4000;
+                    powerConsumption = ModConfig.INSCRIBER_ADVANCED_SPEED_POWER.get();
                 } else {
                     speedFactor = switch (this.getUpgrades().getInstalledUpgrades(AEItems.SPEED_CARD)) {
                         case 1 -> 3;

@@ -41,7 +41,7 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
             return;
         }
 
-        if (this.upgrades.getInstalledUpgrades(ModItems.ADVANCED_SPEED_CARD.get()) > 0 && this.getMainNode().isActive()) {
+        if (this.upgrades.getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get()) > 0 && this.getMainNode().isActive()) {
             var grid = this.getMainNode().getGrid();
             if (grid != null && grid.getEnergyService().extractAEPower(MIN_POWER_CHECK, Actionable.SIMULATE, PowerMultiplier.CONFIG) > 0) {
                 this.progress = COMPLETE_PROGRESS;

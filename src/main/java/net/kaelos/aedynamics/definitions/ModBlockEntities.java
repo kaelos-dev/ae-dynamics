@@ -5,9 +5,11 @@ import appeng.blockentity.AEBaseBlockEntity;
 import appeng.blockentity.ClientTickingBlockEntity;
 import appeng.blockentity.ServerTickingBlockEntity;
 import appeng.blockentity.crafting.CraftingBlockEntity;
+import appeng.blockentity.crafting.CraftingMonitorBlockEntity;
 import com.google.common.base.Preconditions;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.entity.crafting.AdvancedPatternProviderBlockEntity;
+import net.kaelos.aedynamics.entity.crafting.ExtremeMolecularAssemblerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -22,13 +24,18 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @SuppressWarnings("unused")
 public class ModBlockEntities {
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, AED.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, AED.MOD_ID);
 
+    // ==================== Crafting ====================
     public static final RegistryObject<BlockEntityType<CraftingBlockEntity>> ADVANCED_CRAFTING_UNITS = create(
             "advanced_crafting_units",
             CraftingBlockEntity.class,
             CraftingBlockEntity::new,
             ModBlocks.ADVANCED_CRAFTING_UNIT,
+            ModBlocks.CRAFTING_ACCELERATOR_9X,
+            ModBlocks.CRAFTING_ACCELERATOR_81X,
+            ModBlocks.CRAFTING_ACCELERATOR_729X,
             ModBlocks.CRAFTING_STORAGE_1024K,
             ModBlocks.CRAFTING_STORAGE_4096K,
             ModBlocks.CRAFTING_STORAGE_16384K,
@@ -36,6 +43,14 @@ public class ModBlockEntities {
             ModBlocks.CRAFTING_STORAGE_262144K
     );
 
+    public static final RegistryObject<BlockEntityType<CraftingMonitorBlockEntity>> ADVANCED_CRAFTING_MONITOR = create(
+            "advanced_crafting_monitor",
+            CraftingMonitorBlockEntity.class,
+            CraftingMonitorBlockEntity::new,
+            ModBlocks.ADVANCED_CRAFTING_MONITOR
+    );
+
+    // ==================== Pattern Provider ====================
     public static final RegistryObject<BlockEntityType<AdvancedPatternProviderBlockEntity>> ADVANCED_PATTERN_PROVIDER_BE = create(
             "advanced_pattern_provider_be",
             AdvancedPatternProviderBlockEntity.class,
@@ -43,6 +58,15 @@ public class ModBlockEntities {
             ModBlocks.ADVANCED_PATTERN_PROVIDER
     );
 
+    // ==================== Extreme ====================
+    public static final RegistryObject<BlockEntityType<ExtremeMolecularAssemblerBlockEntity>> EXTREME_MOLECULAR_ASSEMBLER_BE = create(
+            "extreme_molecular_assembler_be",
+            ExtremeMolecularAssemblerBlockEntity.class,
+            ExtremeMolecularAssemblerBlockEntity::new,
+            ModBlocks.EXTREME_MOLECULAR_ASSEMBLER
+    );
+
+    // ==================== Register ====================
     @SuppressWarnings("DataFlowIssue")
     @SafeVarargs
     public static <T extends AEBaseBlockEntity> RegistryObject<BlockEntityType<T>> create(String id, Class<T> entityClass, BlockEntityFactory<T> factory, RegistryObject<? extends AEBaseEntityBlock<?>>... blockObjects) {

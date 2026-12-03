@@ -3,7 +3,7 @@ package net.kaelos.aedynamics.mixin;
 import appeng.api.storage.cells.IBasicCellItem;
 import appeng.api.storage.cells.ISaveProvider;
 import appeng.me.cells.BasicCellInventory;
-import net.kaelos.aedynamics.item.storage.UnlimitedStorageCell;
+import net.kaelos.aedynamics.item.storage.TieredStorageCell;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,8 +22,8 @@ public abstract class BasicCellInventoryMixin {
             at = @At("RETURN")
     )
     private void onInitComplete(IBasicCellItem cellType, ItemStack o, ISaveProvider container, CallbackInfo ci) {
-        if (this.cellType instanceof UnlimitedStorageCell) {
-            this.maxItemTypes = Integer.MAX_VALUE;
+        if (this.cellType instanceof TieredStorageCell) {
+            this.maxItemTypes = this.cellType.getTotalTypes(o);
         }
     }
 }

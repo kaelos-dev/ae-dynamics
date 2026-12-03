@@ -19,7 +19,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class AdvancedPatternProviderMenu extends AEBaseMenu {
     public static final MenuType<AdvancedPatternProviderMenu> TYPE = MenuTypeBuilder
-            .create((id, inv, host) -> new AdvancedPatternProviderMenu(id, inv, host), AdvancedPatternProviderLogicHost.class)
+            .create((id, inv, host) ->
+                    new AdvancedPatternProviderMenu(id, inv, host), AdvancedPatternProviderLogicHost.class)
             .build("advanced_pattern_provider");
 
     protected final AdvancedPatternProviderLogic logic;

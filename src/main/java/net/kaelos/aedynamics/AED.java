@@ -1,5 +1,6 @@
 package net.kaelos.aedynamics;
 
+import net.kaelos.aedynamics.config.ModConfig;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModBlockEntities;
 import net.kaelos.aedynamics.definitions.ModCreativeModeTabs;
@@ -16,6 +17,8 @@ public class AED {
     public static final String MOD_ID = "aedynamics";
 
     public AED(final FMLJavaModLoadingContext context) {
+        context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ModConfig.SPEC);
+
         IEventBus eventBus = context.getModEventBus();
 
         ModItems.register(eventBus);

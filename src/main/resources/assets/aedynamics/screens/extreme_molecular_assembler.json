@@ -1,0 +1,36 @@
+{
+  "includes": ["common/common.json", "common/player_inventory.json"],
+  "generatedBackground": {
+    "width": 176,
+    "height": 182
+  },
+  "slots": {
+    "MACHINE_OUTPUT": {
+      "left": 80,
+      "top": 42
+    }
+  },
+  "images": {
+    "progressBar": {
+      "texture": "guis/molecular_assembler.png",
+      "srcRect": [176, 0, 6, 18]
+    }
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "block.aedynamics.extreme_molecular_assembler"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    }
+  },
+  "widgets": {
+    "progressBar": {
+      "left": 106,
+      "top": 41
+    }
+  }
+}
