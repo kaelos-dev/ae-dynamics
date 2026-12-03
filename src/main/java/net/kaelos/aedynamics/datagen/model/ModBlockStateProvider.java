@@ -5,7 +5,6 @@ import appeng.block.crafting.PushDirection;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
 import net.kaelos.aedynamics.block.crafting.AdvancedPatternProviderBlock;
-import net.kaelos.aedynamics.block.crafting.ExtremeMolecularAssemblerBlock;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -145,26 +144,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
         String name = blockName(block);
 
         ResourceLocation baseTex = modLoc("block/crafting/" + name);
-        ResourceLocation coreOffTex = modLoc("block/crafting/" + name + "_core_off");
-        ResourceLocation coreOnTex = modLoc("block/crafting/" + name + "_core_on");
-        trackTextures(baseTex, coreOffTex, coreOnTex);
+        trackTextures(baseTex);
 
-        ResourceLocation parentModel = modLoc("block/crafting/" + name + "_base");
-        ModelFile offModel = models().withExistingParent("block/crafting/" + name, parentModel)
-                .texture("base", baseTex)
-                .texture("core", coreOffTex);
+        ModelFile baseModel = models().withExistingParent("block/crafting/" + name, modLoc("block/crafting/" + name + "_base"))
+                .renderType("translucent")
+                .texture("0", baseTex)
+                .texture("particle", baseTex);
 
-        ModelFile onModel = models().withExistingParent("block/crafting/" + name + "_on", parentModel)
-                .texture("base", baseTex)
-                .texture("core", coreOnTex);
-
-        getVariantBuilder(block)
-                .partialState().with(ExtremeMolecularAssemblerBlock.POWERED, false)
-                .modelForState().modelFile(offModel).addModel()
-                .partialState().with(ExtremeMolecularAssemblerBlock.POWERED, true)
-                .modelForState().modelFile(onModel).addModel();
-
-        simpleBlockItem(block, offModel);
+        simpleBlock(block, baseModel);
+        simpleBlockItem(block, baseModel);
     }
 
     private ModelFile formedModel(String name) {

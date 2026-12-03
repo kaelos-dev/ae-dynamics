@@ -11,11 +11,11 @@ public enum AdvancedCraftingUnitType implements ICraftingUnitType {
     ACCELERATOR_9X(0, 9, "crafting_accelerator_9x"),
     ACCELERATOR_81X(0, 81, "crafting_accelerator_81x"),
     ACCELERATOR_729X(0, 729, "crafting_accelerator_729x"),
-    STORAGE_1024K(1024, 0, "crafting_storage_1024k"),
-    STORAGE_4096K(4096, 0, "crafting_storage_4096k"),
-    STORAGE_16384K(16384, 0, "crafting_storage_16384k"),
-    STORAGE_65536K(65536, 0, "crafting_storage_65536k"),
-    STORAGE_262144K(262144, 0, "crafting_storage_262144k");
+    STORAGE_1M(1024, 0, "crafting_storage_1m"),
+    STORAGE_4M(4096, 0, "crafting_storage_4m"),
+    STORAGE_16M(16384, 0, "crafting_storage_16m"),
+    STORAGE_64M(65536, 0, "crafting_storage_64m"),
+    STORAGE_256M(262144, 0, "crafting_storage_256m");
 
     private final int storageKb;
     private final int acceleratorThreads;
@@ -48,11 +48,11 @@ public enum AdvancedCraftingUnitType implements ICraftingUnitType {
             case ACCELERATOR_9X -> ModBlocks.CRAFTING_ACCELERATOR_9X;
             case ACCELERATOR_81X -> ModBlocks.CRAFTING_ACCELERATOR_81X;
             case ACCELERATOR_729X -> ModBlocks.CRAFTING_ACCELERATOR_729X;
-            case STORAGE_1024K -> ModBlocks.CRAFTING_STORAGE_1024K;
-            case STORAGE_4096K -> ModBlocks.CRAFTING_STORAGE_4096K;
-            case STORAGE_16384K -> ModBlocks.CRAFTING_STORAGE_16384K;
-            case STORAGE_65536K -> ModBlocks.CRAFTING_STORAGE_65536K;
-            case STORAGE_262144K -> ModBlocks.CRAFTING_STORAGE_262144K;
+            case STORAGE_1M -> ModBlocks.CRAFTING_STORAGE_1M;
+            case STORAGE_4M -> ModBlocks.CRAFTING_STORAGE_4M;
+            case STORAGE_16M -> ModBlocks.CRAFTING_STORAGE_16M;
+            case STORAGE_64M -> ModBlocks.CRAFTING_STORAGE_64M;
+            case STORAGE_256M -> ModBlocks.CRAFTING_STORAGE_256M;
         };
 
         return definition.get();

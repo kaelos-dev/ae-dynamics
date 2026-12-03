@@ -4,7 +4,6 @@ import appeng.client.render.crafting.AbstractCraftingUnitModelProvider;
 import appeng.client.render.crafting.LightBakedModel;
 import appeng.client.render.crafting.MonitorBakedModel;
 import appeng.client.render.crafting.UnitBakedModel;
-import appeng.core.AppEng;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
 import net.minecraft.client.renderer.RenderType;
@@ -31,10 +30,10 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
     protected static final Material RING_SIDE_VER = texture("ring_side_ver");
     protected static final Material UNIT_BASE = texture("unit_base");
     protected static final Material LIGHT_BASE = texture("light_base");
-    protected static final Material MONITOR_BASE = ae2Texture("monitor_base");
-    protected static final Material MONITOR_LIGHT_DARK = ae2Texture("monitor_light_dark");
-    protected static final Material MONITOR_LIGHT_MEDIUM = ae2Texture("monitor_light_medium");
-    protected static final Material MONITOR_LIGHT_BRIGHT = ae2Texture("monitor_light_bright");
+    protected static final Material MONITOR_BASE = texture("monitor_base");
+    protected static final Material MONITOR_LIGHT_DARK = texture("monitor_light_dark");
+    protected static final Material MONITOR_LIGHT_MEDIUM = texture("monitor_light_medium");
+    protected static final Material MONITOR_LIGHT_BRIGHT = texture("monitor_light_bright");
 
     private static final Map<AdvancedCraftingUnitType, Material> LIGHT_MATERIALS = new EnumMap<>(AdvancedCraftingUnitType.class);
 
@@ -95,13 +94,6 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
     @SuppressWarnings("deprecation")
     private static Material texture(String name) {
         Material material = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
-        MATERIALS.add(material);
-        return material;
-    }
-
-    @SuppressWarnings("deprecation")
-    private static Material ae2Texture(String name) {
-        Material material = new Material(TextureAtlas.LOCATION_BLOCKS, AppEng.makeId("block/crafting/" + name));
         MATERIALS.add(material);
         return material;
     }

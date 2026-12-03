@@ -36,16 +36,16 @@ public class ModBlocks {
             RegisterHelper.registerCraftingUnit("crafting_accelerator_729x", AdvancedCraftingUnitType.ACCELERATOR_729X);
 
     // ==================== Crafting Storages ====================
-    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_1024K =
-            RegisterHelper.registerCraftingUnit("crafting_storage_1024k", AdvancedCraftingUnitType.STORAGE_1024K);
-    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_4096K =
-            RegisterHelper.registerCraftingUnit("crafting_storage_4096k", AdvancedCraftingUnitType.STORAGE_4096K);
-    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_16384K =
-            RegisterHelper.registerCraftingUnit("crafting_storage_16384k", AdvancedCraftingUnitType.STORAGE_16384K);
-    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_65536K =
-            RegisterHelper.registerCraftingUnit("crafting_storage_65536k", AdvancedCraftingUnitType.STORAGE_65536K);
-    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_262144K =
-            RegisterHelper.registerCraftingUnit("crafting_storage_262144k", AdvancedCraftingUnitType.STORAGE_262144K);
+    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_1M =
+            RegisterHelper.registerCraftingUnit("crafting_storage_1m", AdvancedCraftingUnitType.STORAGE_1M);
+    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_4M =
+            RegisterHelper.registerCraftingUnit("crafting_storage_4m", AdvancedCraftingUnitType.STORAGE_4M);
+    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_16M =
+            RegisterHelper.registerCraftingUnit("crafting_storage_16m", AdvancedCraftingUnitType.STORAGE_16M);
+    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_64M =
+            RegisterHelper.registerCraftingUnit("crafting_storage_64m", AdvancedCraftingUnitType.STORAGE_64M);
+    public static final RegistryObject<CraftingUnitBlock> CRAFTING_STORAGE_256M =
+            RegisterHelper.registerCraftingUnit("crafting_storage_256m", AdvancedCraftingUnitType.STORAGE_256M);
 
     // ==================== Pattern Provider ====================
     public static final RegistryObject<AdvancedPatternProviderBlock> ADVANCED_PATTERN_PROVIDER =

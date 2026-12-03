@@ -36,11 +36,11 @@ public class ModBlockEntities {
             ModBlocks.CRAFTING_ACCELERATOR_9X,
             ModBlocks.CRAFTING_ACCELERATOR_81X,
             ModBlocks.CRAFTING_ACCELERATOR_729X,
-            ModBlocks.CRAFTING_STORAGE_1024K,
-            ModBlocks.CRAFTING_STORAGE_4096K,
-            ModBlocks.CRAFTING_STORAGE_16384K,
-            ModBlocks.CRAFTING_STORAGE_65536K,
-            ModBlocks.CRAFTING_STORAGE_262144K
+            ModBlocks.CRAFTING_STORAGE_1M,
+            ModBlocks.CRAFTING_STORAGE_4M,
+            ModBlocks.CRAFTING_STORAGE_16M,
+            ModBlocks.CRAFTING_STORAGE_64M,
+            ModBlocks.CRAFTING_STORAGE_256M
     );
 
     public static final RegistryObject<BlockEntityType<CraftingMonitorBlockEntity>> ADVANCED_CRAFTING_MONITOR = create(

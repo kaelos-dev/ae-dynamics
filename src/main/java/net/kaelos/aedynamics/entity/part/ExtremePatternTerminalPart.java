@@ -15,6 +15,7 @@ import appeng.parts.PartModel;
 import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.InternalInventoryHost;
 import appeng.util.inv.filter.IAEItemFilter;
+import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
@@ -28,14 +29,18 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class ExtremePatternTerminalPart extends AEBasePart implements InternalInventoryHost {
-    @PartModels
-    public static final ResourceLocation MODEL_OFF = AppEng.makeId("part/pattern_encoding_terminal_off");
+    public static final ResourceLocation MODEL_BASE = ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "part/extreme_pattern_terminal_base");
+    public static final ResourceLocation MODEL_OFF = ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "part/extreme_pattern_terminal_off");
+    public static final ResourceLocation MODEL_ON = ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "part/extreme_pattern_terminal_on");
 
     @PartModels
-    public static final ResourceLocation MODEL_ON = AppEng.makeId("part/pattern_encoding_terminal_on");
+    public static final IPartModel MODELS_OFF = new PartModel(MODEL_BASE, MODEL_OFF, AppEng.makeId("part/display_status_off"));
 
-    public static final IPartModel MODELS_OFF = new PartModel(MODEL_OFF);
-    public static final IPartModel MODELS_ON = new PartModel(MODEL_ON);
+    @PartModels
+    public static final IPartModel MODELS_ON = new PartModel(MODEL_BASE, MODEL_ON, AppEng.makeId("part/display_status_on"));
+
+    @PartModels
+    public static final IPartModel MODELS_HAS_CHANNEL = new PartModel(MODEL_BASE, MODEL_ON, AppEng.makeId("part/display_status_has_channel"));
 
     private final AppEngInternalInventory craftingGrid = new AppEngInternalInventory(this, ExtremeRecipeHelper.GRID_SLOTS, 1);
     private final AppEngInternalInventory patternInv = new AppEngInternalInventory(this, 2);
@@ -81,7 +86,13 @@ public class ExtremePatternTerminalPart extends AEBasePart implements InternalIn
 
     @Override
     public IPartModel getStaticModels() {
-        return this.isPowered() ? MODELS_ON : MODELS_OFF;
+        if (this.isActive() && this.isPowered()) {
+            return MODELS_HAS_CHANNEL;
+        } else if (this.isPowered()) {
+            return MODELS_ON;
+        } else {
+            return MODELS_OFF;
+        }
     }
 
     @Override

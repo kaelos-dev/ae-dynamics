@@ -28,6 +28,48 @@ public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
                 modLoc("part/monitor_sides_status_on"), 3, true);
         statusIndicator("advanced_pattern_provider_has_channel",
                 ResourceLocation.fromNamespaceAndPath("ae2", "part/monitor_sides_status_has_channel"), 1, true);
+
+        extremePatternTerminal();
+    }
+
+    private void extremePatternTerminal() {
+        ResourceLocation sides = modLoc("part/monitor_sides");
+        ResourceLocation sidesStatus = modLoc("part/monitor_sides_status");
+        ResourceLocation back = modLoc("part/monitor_back");
+        ResourceLocation front = modLoc("part/monitor_front");
+        ResourceLocation bright = modLoc("part/extreme_pattern_encoding_terminal_bright");
+        ResourceLocation medium = modLoc("part/extreme_pattern_encoding_terminal_medium");
+        ResourceLocation dark = modLoc("part/extreme_pattern_encoding_terminal_dark");
+        trackTextures(sides, sidesStatus, back, front, bright, medium, dark);
+
+        withExistingParent("extreme_pattern_terminal_base", ResourceLocation.fromNamespaceAndPath("ae2", "part/display_base"))
+                .texture("sides", sides)
+                .texture("sidesStatus", sidesStatus)
+                .texture("back", back)
+                .texture("front", front)
+                .texture("particle", back);
+
+        withExistingParent("extreme_pattern_terminal_off", ResourceLocation.fromNamespaceAndPath("ae2", "part/display_off"))
+                .texture("lightsBright", bright)
+                .texture("lightsMedium", medium)
+                .texture("lightsDark", dark);
+
+        getBuilder("extreme_pattern_terminal_on")
+                .texture("lightsBright", bright)
+                .texture("lightsMedium", medium)
+                .texture("lightsDark", dark)
+                .element()
+                    .from(2, 2, 0).to(14, 14, 2)
+                    .face(Direction.NORTH).texture("#lightsBright").tintindex(3).emissivity(15, 15).end()
+                .end()
+                .element()
+                    .from(2, 2, 0).to(14, 14, 2)
+                    .face(Direction.NORTH).texture("#lightsMedium").tintindex(2).emissivity(15, 15).end()
+                .end()
+                .element()
+                    .from(2, 2, 0).to(14, 14, 2)
+                    .face(Direction.NORTH).texture("#lightsDark").tintindex(1).emissivity(15, 15).end()
+                .end();
     }
 
     private void advancedPatternProviderBase() {

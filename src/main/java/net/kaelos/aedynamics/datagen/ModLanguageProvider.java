@@ -25,28 +25,35 @@ public class ModLanguageProvider extends LanguageProvider {
         add("itemGroup." + AED.MOD_ID + ".main", "AE Dynamics", "AE Dynamics");
 
         // ==================== Storage Components ====================
-        add(ModItems.CELL_COMPONENT_1024K.get(), "1M ME Storage Component", "1М МЭ компонент хранения");
-        add(ModItems.CELL_COMPONENT_4096K.get(), "4M ME Storage Component", "4М МЭ компонент хранения");
-        add(ModItems.CELL_COMPONENT_16384K.get(), "16M ME Storage Component", "16М МЭ компонент хранения");
-        add(ModItems.CELL_COMPONENT_65536K.get(), "64M ME Storage Component", "64М МЭ компонент хранения");
-        add(ModItems.CELL_COMPONENT_262144K.get(), "256M ME Storage Component", "256М МЭ компонент хранения");
+        add(ModItems.CELL_COMPONENT_1M.get(), "1M ME Item Storage Component", "1М МЭ предметный компонент хранения");
+        add(ModItems.CELL_COMPONENT_4M.get(), "4M ME Item Storage Component", "4М МЭ предметный компонент хранения");
+        add(ModItems.CELL_COMPONENT_16M.get(), "16M ME Item Storage Component", "16М МЭ предметный компонент хранения");
+        add(ModItems.CELL_COMPONENT_64M.get(), "64M ME Item Storage Component", "64М МЭ предметный компонент хранения");
+        add(ModItems.CELL_COMPONENT_256M.get(), "256M ME Item Storage Component", "256М МЭ предметный компонент хранения");
+
+        add(ModItems.FLUID_CELL_COMPONENT_1M.get(), "1M ME Fluid Storage Component", "1М МЭ жидкостный компонент хранения");
+        add(ModItems.FLUID_CELL_COMPONENT_4M.get(), "4M ME Fluid Storage Component", "4М МЭ жидкостный компонент хранения");
+        add(ModItems.FLUID_CELL_COMPONENT_16M.get(), "16M ME Fluid Storage Component", "16М МЭ жидкостный компонент хранения");
+        add(ModItems.FLUID_CELL_COMPONENT_64M.get(), "64M ME Fluid Storage Component", "64М МЭ жидкостный компонент хранения");
+        add(ModItems.FLUID_CELL_COMPONENT_256M.get(), "256M ME Fluid Storage Component", "256М МЭ жидкостный компонент хранения");
 
         // ==================== Storage Cells ====================
         add(ModItems.ADVANCED_ITEM_CELL_HOUSING.get(), "ME Advanced Item Cell Housing", "МЭ продвинутый корпус для предметной ячейки");
-        add(ModItems.ITEM_STORAGE_CELL_1024K.get(), "1M ME Item Storage Cell", "1М МЭ предметная ячейка хранения");
-        add(ModItems.ITEM_STORAGE_CELL_4096K.get(), "4M ME Item Storage Cell", "4М МЭ предметная ячейка хранения");
-        add(ModItems.ITEM_STORAGE_CELL_16384K.get(), "16M ME Item Storage Cell", "16М МЭ предметная ячейка хранения");
-        add(ModItems.ITEM_STORAGE_CELL_65536K.get(), "64M ME Item Storage Cell", "64М МЭ предметная ячейка хранения");
-        add(ModItems.ITEM_STORAGE_CELL_262144K.get(), "256M ME Item Storage Cell", "256М МЭ предметная ячейка хранения");
+        add(ModItems.ITEM_STORAGE_CELL_1M.get(), "1M ME Item Storage Cell", "1М МЭ предметная ячейка хранения");
+        add(ModItems.ITEM_STORAGE_CELL_4M.get(), "4M ME Item Storage Cell", "4М МЭ предметная ячейка хранения");
+        add(ModItems.ITEM_STORAGE_CELL_16M.get(), "16M ME Item Storage Cell", "16М МЭ предметная ячейка хранения");
+        add(ModItems.ITEM_STORAGE_CELL_64M.get(), "64M ME Item Storage Cell", "64М МЭ предметная ячейка хранения");
+        add(ModItems.ITEM_STORAGE_CELL_256M.get(), "256M ME Item Storage Cell", "256М МЭ предметная ячейка хранения");
 
         add(ModItems.ADVANCED_FLUID_CELL_HOUSING.get(), "ME Advanced Fluid Cell Housing", "МЭ продвинутый корпус для жидкостной ячейки");
-        add(ModItems.FLUID_STORAGE_CELL_1024K.get(), "1M ME Fluid Storage Cell", "1М МЭ жидкостная ячейка хранения");
-        add(ModItems.FLUID_STORAGE_CELL_4096K.get(), "4M ME Fluid Storage Cell", "4М МЭ жидкостная ячейка хранения");
-        add(ModItems.FLUID_STORAGE_CELL_16384K.get(), "16M ME Fluid Storage Cell", "16М МЭ жидкостная ячейка хранения");
-        add(ModItems.FLUID_STORAGE_CELL_65536K.get(), "64M ME Fluid Storage Cell", "64М МЭ жидкостная ячейка хранения");
-        add(ModItems.FLUID_STORAGE_CELL_262144K.get(), "256M ME Fluid Storage Cell", "256М МЭ жидкостная ячейка хранения");
+        add(ModItems.FLUID_STORAGE_CELL_1M.get(), "1M ME Fluid Storage Cell", "1М МЭ жидкостная ячейка хранения");
+        add(ModItems.FLUID_STORAGE_CELL_4M.get(), "4M ME Fluid Storage Cell", "4М МЭ жидкостная ячейка хранения");
+        add(ModItems.FLUID_STORAGE_CELL_16M.get(), "16M ME Fluid Storage Cell", "16М МЭ жидкостная ячейка хранения");
+        add(ModItems.FLUID_STORAGE_CELL_64M.get(), "64M ME Fluid Storage Cell", "64М МЭ жидкостная ячейка хранения");
+        add(ModItems.FLUID_STORAGE_CELL_256M.get(), "256M ME Fluid Storage Cell", "256М МЭ жидкостная ячейка хранения");
 
         // ==================== Cards ====================
+        add(ModItems.EMPIRITIC_CARD.get(), "Empiritic Card", "Эмпиритическая карта");
         add(ModItems.MOLECULAR_STACK_CARD.get(), "Molecular Stack Card", "Карта молекулярный стак");
         add(ModItems.QUANTUM_SPEED_CARD.get(), "Quantum Acceleration Card", "Квантовая карта ускорения");
         add(ModItems.EXPANSION_CARD.get(), "Expansion Card", "Карта расширения");
@@ -62,11 +69,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.CRAFTING_ACCELERATOR_9X.get(), "9x Crafting Co-Processing Unit", "Блок обработки создания 9x");
         add(ModBlocks.CRAFTING_ACCELERATOR_81X.get(), "81x Crafting Co-Processing Unit", "Блок обработки создания 81x");
         add(ModBlocks.CRAFTING_ACCELERATOR_729X.get(), "729x Crafting Co-Processing Unit", "Блок обработки создания 729x");
-        add(ModBlocks.CRAFTING_STORAGE_1024K.get(), "1M Crafting Storage", "Хранилище для изготовления 1М");
-        add(ModBlocks.CRAFTING_STORAGE_4096K.get(), "4M Crafting Storage", "Хранилище для изготовления 4М");
-        add(ModBlocks.CRAFTING_STORAGE_16384K.get(), "16M Crafting Storage", "Хранилище для изготовления 16М");
-        add(ModBlocks.CRAFTING_STORAGE_65536K.get(), "64M Crafting Storage", "Хранилище для изготовления 64М");
-        add(ModBlocks.CRAFTING_STORAGE_262144K.get(), "256M Crafting Storage", "Хранилище для изготовления 256М");
+        add(ModBlocks.CRAFTING_STORAGE_1M.get(), "1M Crafting Storage", "Хранилище для изготовления 1М");
+        add(ModBlocks.CRAFTING_STORAGE_4M.get(), "4M Crafting Storage", "Хранилище для изготовления 4М");
+        add(ModBlocks.CRAFTING_STORAGE_16M.get(), "16M Crafting Storage", "Хранилище для изготовления 16М");
+        add(ModBlocks.CRAFTING_STORAGE_64M.get(), "64M Crafting Storage", "Хранилище для изготовления 64М");
+        add(ModBlocks.CRAFTING_STORAGE_256M.get(), "256M Crafting Storage", "Хранилище для изготовления 256М");
         add(ModBlocks.ADVANCED_PATTERN_PROVIDER.get(), "ME Advanced Pattern Provider", "МЭ продвинутый поставщик шаблонов");
         add(ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get(), "Extreme Molecular Assembler", "Экстремальный молекулярный сборщик");
 

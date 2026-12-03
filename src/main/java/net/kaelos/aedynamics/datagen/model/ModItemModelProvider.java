@@ -21,7 +21,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         registerGroup(ModItems.ItemGroup.COMPONENT, "component");
         registerGroup(ModItems.ItemGroup.CELL, "cell");
-        registerGroup(ModItems.ItemGroup.CARD, "upgrade");
+        registerGroup(ModItems.ItemGroup.CARD, "card");
 
         pathItem(ModItems.EXTREME_PATTERN.get(), "pattern");
 
@@ -35,7 +35,21 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .texture("back", backTex)
                 .texture("front", frontTex);
 
-        withExistingParent(itemName(ModItems.EXTREME_PATTERN_TERMINAL.get()), ae2Loc("item/pattern_encoding_terminal"));
+        ResourceLocation termSides = modLoc("part/monitor_sides");
+        ResourceLocation termBack = modLoc("part/monitor_back");
+        ResourceLocation termFront = modLoc("part/monitor_front");
+        ResourceLocation termBright = modLoc("part/extreme_pattern_encoding_terminal_bright");
+        ResourceLocation termMedium = modLoc("part/extreme_pattern_encoding_terminal_medium");
+        ResourceLocation termDark = modLoc("part/extreme_pattern_encoding_terminal_dark");
+        trackTextures(termSides, termBack, termFront, termBright, termMedium, termDark);
+
+        withExistingParent(itemName(ModItems.EXTREME_PATTERN_TERMINAL.get()), ae2Loc("item/display_base"))
+                .texture("sides", termSides)
+                .texture("back", termBack)
+                .texture("front_base", termFront)
+                .texture("front_bright", termBright)
+                .texture("front_medium", termMedium)
+                .texture("front_dark", termDark);
     }
 
     private void registerGroup(ModItems.ItemGroup group, String folder) {
