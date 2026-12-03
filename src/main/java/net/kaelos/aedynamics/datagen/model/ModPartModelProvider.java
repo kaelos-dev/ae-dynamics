@@ -4,6 +4,7 @@ import net.kaelos.aedynamics.AED;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.ModelProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -30,12 +31,18 @@ public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
     }
 
     private void advancedPatternProviderBase() {
+        ResourceLocation sides = modLoc("part/advanced_pattern_provider_sides");
+        ResourceLocation sidesStatus = modLoc("part/monitor_sides_status");
+        ResourceLocation back = modLoc("part/advanced_pattern_provider_back");
+        ResourceLocation front = modLoc("part/advanced_pattern_provider");
+        trackTextures(sides, sidesStatus, back, front);
+
         getBuilder("advanced_pattern_provider_base")
-                .texture("sides", modLoc("part/advanced_pattern_provider_sides"))
-                .texture("sidesStatus", modLoc("part/monitor_sides_status"))
-                .texture("particle", modLoc("part/advanced_pattern_provider_back"))
-                .texture("back", modLoc("part/advanced_pattern_provider_back"))
-                .texture("front", modLoc("part/advanced_pattern_provider"))
+                .texture("sides", sides)
+                .texture("sidesStatus", sidesStatus)
+                .texture("particle", back)
+                .texture("back", back)
+                .texture("front", front)
                 .element()
                     .from(2, 2, 0).to(14, 14, 2)
                     .face(Direction.NORTH).uvs(2, 2, 14, 14).texture("#front").end()
@@ -65,6 +72,7 @@ public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
     }
 
     private void statusIndicator(String name, ResourceLocation indicatorTexture, int tintIndex, boolean emissive) {
+        trackTextures(indicatorTexture);
         var element = getBuilder(name)
                 .texture("indicator", indicatorTexture)
                 .element()
@@ -82,6 +90,14 @@ public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
         }
 
         element.end();
+    }
+
+    private void trackTextures(ResourceLocation... textures) {
+        for (ResourceLocation texture : textures) {
+            if (!existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
+                existingFileHelper.trackGenerated(texture, PackType.CLIENT_RESOURCES, ".png", "textures");
+            }
+        }
     }
 
     @Override
