@@ -1,35 +1,37 @@
 {
   "includes": ["common/common.json"],
-  "generatedBackground": {
-    "width": 248,
-    "height": 274
+  "background": {
+    "texture": "aedynamics:textures/guis/extreme_pattern_terminal.png",
+    "textureWidth": 512,
+    "textureHeight": 512,
+    "srcRect": [0, 0, 248, 282]
   },
   "slots": {
     "CRAFTING_GRID": {
       "left": 8,
-      "top": 20,
+      "top": 19,
       "grid": "BREAK_AFTER_9COLS"
     },
     "CRAFTING_RESULT": {
-      "left": 196,
+      "left": 195,
       "top": 48
     },
     "BLANK_PATTERN": {
-      "left": 196,
+      "left": 195,
       "top": 94
     },
     "ENCODED_PATTERN": {
-      "left": 196,
+      "left": 195,
       "top": 134
     },
     "PLAYER_INVENTORY": {
       "left": 44,
-      "bottom": 82,
+      "top": 196,
       "grid": "BREAK_AFTER_9COLS"
     },
     "PLAYER_HOTBAR": {
       "left": 44,
-      "bottom": 24,
+      "top": 254,
       "grid": "HORIZONTAL"
     }
   },
@@ -49,18 +51,18 @@
       },
       "position": {
         "left": 44,
-        "bottom": 93
+        "top": 185
       }
     }
   },
   "widgets": {
-    "encodePattern": {
-      "left": 174,
-      "top": 114
-    },
     "clearPattern": {
-      "left": 174,
-      "top": 20
+      "left": 173,
+      "top": 18
+    },
+    "encodePattern": {
+      "left": 173,
+      "top": 112
     }
   }
 }
