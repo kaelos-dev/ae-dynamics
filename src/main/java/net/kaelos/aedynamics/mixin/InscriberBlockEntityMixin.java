@@ -54,17 +54,17 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
             cancellable = true
     )
     private void onTickingRequest(IGridNode node, int ticksSinceLastCall, CallbackInfoReturnable<TickRateModulation> cir) {
-        int molecularStackCard = this.getUpgrades().getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get());
-        int advancedSpeedCard = this.getUpgrades().getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get());
+        boolean hasStack = this.getUpgrades().getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get()) > 0;
+        boolean hasQuantum = this.getUpgrades().getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get()) > 0;
 
-        if (molecularStackCard == 0 && advancedSpeedCard == 0) {
+        if (!hasStack && !hasQuantum) {
             return;
         }
 
-        int maxBatchSize = (molecularStackCard > 0) ? ModConfig.INSCRIBER_MOLECULAR_STACK_MAX_BATCH.get() : 1;
+        int maxBatchSize = hasStack ? ModConfig.INSCRIBER_MOLECULAR_STACK_MAX_BATCH.get() : 1;
 
         if (this.isSmash()) {
-            if (advancedSpeedCard > 0) {
+            if (hasQuantum) {
                 this.finalStep = (this.finalStep < 8) ? 8 : 16;
             } else {
                 this.finalStep++;
@@ -107,11 +107,16 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
                 IEnergyService service = iGrid.getEnergyService();
                 IEnergySource source = this;
 
+                final InscriberRecipe currentTask = this.getTask();
+                final int batchSize = (currentTask != null)
+                        ? Math.max(1, aedynamics$calculateBatchSize(currentTask, maxBatchSize))
+                        : 1;
+
                 final int speedFactor;
-                final int powerConsumption;
-                if (advancedSpeedCard > 0) {
+                final double basePower;
+                if (hasQuantum) {
                     speedFactor = this.getMaxProcessingTime();
-                    powerConsumption = ModConfig.INSCRIBER_ADVANCED_SPEED_POWER.get();
+                    basePower = ModConfig.INSCRIBER_QUANTUM_SPEED_POWER.get();
                 } else {
                     speedFactor = switch (this.getUpgrades().getInstalledUpgrades(AEItems.SPEED_CARD)) {
                         case 1 -> 3;
@@ -120,9 +125,10 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
                         case 4 -> 50;
                         default -> 2;
                     };
-                    powerConsumption = 10 * speedFactor;
+                    basePower = 10.0 * speedFactor;
                 }
 
+                final double powerConsumption = basePower + (batchSize - 1) * (basePower * 0.25);
                 final double powerThreshold = powerConsumption - 0.01;
                 double powerReq = this.extractAEPower(powerConsumption, Actionable.SIMULATE, PowerMultiplier.CONFIG);
 

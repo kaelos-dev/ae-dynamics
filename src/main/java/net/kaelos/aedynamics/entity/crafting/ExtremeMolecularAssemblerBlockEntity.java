@@ -28,6 +28,7 @@ import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.FilteredInternalInventory;
 import appeng.util.inv.filter.IAEItemFilter;
 import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
+import net.kaelos.aedynamics.config.ModConfig;
 import net.kaelos.aedynamics.crafting.pattern.ExtremePatternDetails;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModItems;
@@ -57,7 +58,7 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
     private static final int MAX_UPGRADES = 5;
 
     private final CraftingContainer craftingInv = ExtremeRecipeHelper.createGridContainer();
-    private final AppEngInternalInventory gridInv = new AppEngInternalInventory(this, TOTAL_SLOTS, 1);
+    private final AppEngInternalInventory gridInv = new AppEngInternalInventory(this, TOTAL_SLOTS, 64);
     private final InternalInventory gridInvExt = new FilteredInternalInventory(this.gridInv, new OutputExtractFilter());
     private final IUpgradeInventory upgrades;
 
@@ -69,6 +70,7 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
 
     @Nullable
     private ExtremePatternDetails myPlan = null;
+    private int pendingBatchCount = 0;
     private double progress = 0;
 
     public ExtremeMolecularAssemblerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -93,10 +95,17 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         if (!(patternDetails instanceof ExtremePatternDetails extremePlan)) {
             return false;
         }
-        if (this.myPlan != null || !this.gridInv.isEmpty()) {
+
+        if (table.length != extremePlan.getInputs().length) {
             return false;
         }
-        if (table.length != extremePlan.getInputs().length) {
+
+        // Batch identical pushes when Molecular Stack Card is installed
+        if (this.myPlan != null) {
+            return tryBatchPush(extremePlan, table, where);
+        }
+
+        if (!this.gridInv.isEmpty()) {
             return false;
         }
 
@@ -112,9 +121,53 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         this.myPlan = extremePlan;
         this.myPattern = extremePlan.getDefinition().toStack();
         this.pushDirection = where;
+        this.pendingBatchCount = 1;
         this.progress = 0;
         this.saveChanges();
         wakeUp();
+        return true;
+    }
+
+    private boolean tryBatchPush(ExtremePatternDetails extremePlan, KeyCounter[] table, Direction where) {
+        if (this.upgrades.getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get()) <= 0) {
+            return false;
+        }
+
+        if (this.pushDirection != where || !this.gridInv.getStackInSlot(OUTPUT_SLOT).isEmpty()) {
+            return false;
+        }
+
+        if (!extremePlan.equals(this.myPlan)) {
+            return false;
+        }
+
+        int currentBatch = Math.max(1, this.pendingBatchCount);
+        if (currentBatch >= ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get()) {
+            return false;
+        }
+
+        // Verify every incoming ingredient matches the existing slot and fits in the stack
+        for (int i = 0; i < table.length; i++) {
+            var entry = table[i].getFirstEntry();
+            if (entry == null || !(entry.getKey() instanceof AEItemKey itemKey)) {
+                return false;
+            }
+
+            ItemStack existing = this.gridInv.getStackInSlot(extremePlan.getInputSlot(i));
+            if (existing.isEmpty() || !itemKey.matches(existing) || existing.getCount() >= existing.getMaxStackSize()) {
+                return false;
+            }
+        }
+
+        for (int i = 0; i < table.length; i++) {
+            int slot = extremePlan.getInputSlot(i);
+            ItemStack existing = this.gridInv.getStackInSlot(slot);
+            existing.grow(1);
+            this.gridInv.setItemDirect(slot, existing);
+        }
+
+        this.pendingBatchCount = currentBatch + 1;
+        this.saveChanges();
         return true;
     }
 
@@ -157,8 +210,16 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         }
 
         if (this.upgrades.getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get()) > 0) {
-            if (grid.getEnergyService().extractAEPower(10, Actionable.SIMULATE, PowerMultiplier.CONFIG) > 0) {
-                grid.getEnergyService().extractAEPower(10.0 * ticksSinceLastCall, Actionable.MODULATE, PowerMultiplier.CONFIG);
+            int batch = Math.max(1, this.pendingBatchCount);
+            double basePower = ModConfig.ASSEMBLER_QUANTUM_SPEED_POWER.get();
+            double requiredPower = basePower + (batch - 1) * (basePower * 0.25);
+
+            if (requiredPower <= 0
+                    || grid.getEnergyService().extractAEPower(requiredPower, Actionable.SIMULATE, PowerMultiplier.CONFIG) >= requiredPower - 0.01
+            ) {
+                if (requiredPower > 0) {
+                    grid.getEnergyService().extractAEPower(requiredPower, Actionable.MODULATE, PowerMultiplier.CONFIG);
+                }
                 this.progress = 100.0;
             }
         } else {
@@ -182,33 +243,101 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         }
 
         if (this.progress >= 100.0) {
-            for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
-                this.craftingInv.setItem(i, this.gridInv.getStackInSlot(i));
-            }
-
-            this.progress = 0;
-            ItemStack output = this.myPlan.assemble(this.craftingInv, this.level);
-            if (!output.isEmpty()) {
-                assert this.level != null;
-                CraftingEvent.fireAutoCraftingEvent(this.level, this.myPlan, output, this.craftingInv);
-                var remainders = this.myPlan.getRemainingItems(this.craftingInv);
-
-                pushOut(output.copy());
-                for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
-                    ItemStack rem = i < remainders.size() ? remainders.get(i) : ItemStack.EMPTY;
-                    this.gridInv.setItemDirect(i, rem);
-                }
-
-                ejectRemainders();
-            }
-
-            this.myPlan = null;
-            this.myPattern = ItemStack.EMPTY;
-            this.pushDirection = null;
-            this.saveChanges();
+            completeBatchedCraft();
         }
 
         return hasWork() ? TickRateModulation.URGENT : TickRateModulation.SLEEP;
+    }
+
+    private void completeBatchedCraft() {
+        if (this.myPlan == null || this.level == null) {
+            return;
+        }
+
+        for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
+            ItemStack stack = this.gridInv.getStackInSlot(i);
+            this.craftingInv.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+        }
+
+        ItemStack singleOutput = this.myPlan.assemble(this.craftingInv, this.level);
+        if (singleOutput.isEmpty()) {
+            finishPlan();
+            return;
+        }
+
+        int totalCrafts = Math.max(1, this.pendingBatchCount);
+        int perCraft = Math.max(1, singleOutput.getCount());
+        int maxCraftsPerPush = Math.max(1, singleOutput.getMaxStackSize() / perCraft);
+        var remainders = this.myPlan.getRemainingItems(this.craftingInv);
+
+        while (totalCrafts > 0 && this.gridInv.getStackInSlot(OUTPUT_SLOT).isEmpty()) {
+            int chunkCrafts = Math.min(totalCrafts, maxCraftsPerPush);
+            ItemStack batchOutput = singleOutput.copyWithCount(chunkCrafts * perCraft);
+            CraftingEvent.fireAutoCraftingEvent(this.level, this.myPlan, batchOutput, this.craftingInv);
+
+            pushOut(batchOutput);
+
+            for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
+                ItemStack existing = this.gridInv.getStackInSlot(i);
+                if (!existing.isEmpty()) {
+                    existing.shrink(chunkCrafts);
+                    this.gridInv.setItemDirect(i, existing.isEmpty() ? ItemStack.EMPTY : existing);
+                }
+
+                ItemStack rem = i < remainders.size() ? remainders.get(i) : ItemStack.EMPTY;
+                if (!rem.isEmpty()) {
+                    pushRemainderBatch(rem, chunkCrafts);
+                }
+            }
+
+            totalCrafts -= chunkCrafts;
+        }
+
+        this.pendingBatchCount = totalCrafts;
+        if (this.pendingBatchCount <= 0) {
+            finishPlan();
+        } else {
+            this.saveChanges();
+        }
+    }
+
+    private void pushRemainderBatch(ItemStack singleRemainder, int craftCount) {
+        int remaining = craftCount * singleRemainder.getCount();
+        int maxStackSize = Math.max(1, singleRemainder.getMaxStackSize());
+        while (remaining > 0) {
+            int chunk = Math.min(remaining, maxStackSize);
+            ItemStack stack = singleRemainder.copyWithCount(chunk);
+            ItemStack leftover = (this.pushDirection != null) ? pushTo(stack, this.pushDirection) : stack;
+            if (!leftover.isEmpty()) {
+                for (Direction d : Direction.values()) {
+                    leftover = pushTo(leftover, d);
+                    if (leftover.isEmpty()) {
+                        break;
+                    }
+                }
+
+                if (!leftover.isEmpty() && this.level != null && !this.level.isClientSide()) {
+                    net.minecraft.world.Containers.dropItemStack(
+                            this.level,
+                            this.worldPosition.getX() + 0.5,
+                            this.worldPosition.getY() + 0.5,
+                            this.worldPosition.getZ() + 0.5,
+                            leftover
+                    );
+                }
+            }
+            remaining -= chunk;
+        }
+    }
+
+    private void finishPlan() {
+        this.progress = 0;
+        this.pendingBatchCount = 0;
+        this.myPlan = null;
+        this.myPattern = ItemStack.EMPTY;
+        this.pushDirection = null;
+        ejectRemainders();
+        this.saveChanges();
     }
 
     private void pushOut(ItemStack output) {
@@ -296,6 +425,8 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
             if (this.pushDirection != null) {
                 data.putInt("pushDirection", this.pushDirection.ordinal());
             }
+
+            data.putInt("batchCount", Math.max(1, this.pendingBatchCount));
         }
 
         data.putDouble("progress", this.progress);
@@ -313,6 +444,9 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
                     this.pushDirection = Direction.values()[dirIdx];
                 }
             }
+            this.pendingBatchCount = data.contains("batchCount") ? Math.max(1, data.getInt("batchCount")) : 1;
+        } else {
+            this.pendingBatchCount = 0;
         }
 
         this.progress = data.getDouble("progress");

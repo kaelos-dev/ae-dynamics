@@ -12,21 +12,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = IOBusPart.class, remap = false)
 public abstract class IOBusPartMixin {
-    @Inject(
-            method = "getOperationsPerTick",
-            at = @At("HEAD"),
-            cancellable = true
-    )
+    @Inject(method = "getOperationsPerTick", at = @At("HEAD"), cancellable = true)
     private void onGetOperationsPerTick(CallbackInfoReturnable<Integer> cir) {
         IUpgradeInventory upgrades = ((IUpgradeableObject) this).getUpgrades();
+        boolean hasStack = upgrades.getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get()) > 0;
+        boolean hasQuantum = upgrades.getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get()) > 0;
 
-        if (upgrades.getInstalledUpgrades(ModItems.MOLECULAR_STACK_CARD.get()) > 0) {
-            cir.setReturnValue(ModConfig.MOLECULAR_STACK_CARD_OPERATIONS.get());
-            return;
-        }
-
-        if (upgrades.getInstalledUpgrades(ModItems.QUANTUM_SPEED_CARD.get()) > 0) {
-            cir.setReturnValue(ModConfig.ADVANCED_SPEED_CARD_OPERATIONS.get());
+        if (hasStack && hasQuantum) {
+            cir.setReturnValue(ModConfig.COMBINED_BUS_OPERATIONS.get());
+        } else if (hasStack) {
+            cir.setReturnValue(ModConfig.MOLECULAR_STACK_BUS_OPERATIONS.get());
+        } else if (hasQuantum) {
+            cir.setReturnValue(ModConfig.QUANTUM_SPEED_BUS_OPERATIONS.get());
         }
     }
 }
