@@ -4,12 +4,13 @@ import appeng.api.parts.IPart;
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.PartModels;
 import appeng.api.stacks.AEKeyType;
-import appeng.api.upgrades.Upgrades;
 import appeng.block.crafting.CraftingUnitBlock;
 import appeng.items.materials.StorageComponentItem;
 import appeng.items.parts.PartItem;
 import appeng.items.parts.PartModelsHelper;
+import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
+import net.kaelos.aedynamics.item.DynamicUpgradeCardItem;
 import net.kaelos.aedynamics.item.storage.TieredStorageCell;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.RegistryObject;
@@ -33,7 +34,8 @@ public final class RegisterHelper {
     }
 
     public static RegistryObject<Item> registerCard(String name) {
-        return ModItems.registerItem(name, Upgrades::createUpgradeCardItem, ModItems.ItemGroup.CARD);
+        String tooltipKey = "tooltip." + AED.MOD_ID + "." + name;
+        return ModItems.registerItem(name, properties -> new DynamicUpgradeCardItem(properties, tooltipKey), ModItems.ItemGroup.CARD);
     }
 
     public static <T extends IPart> RegistryObject<PartItem<T>> registerPart(String name, Class<T> partClass, Function<IPartItem<T>, T> factory) {

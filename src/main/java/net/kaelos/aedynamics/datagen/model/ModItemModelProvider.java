@@ -19,6 +19,7 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        registerGroup(ModItems.ItemGroup.RESOURCES, "resources");
         registerGroup(ModItems.ItemGroup.COMPONENT, "component");
         registerGroup(ModItems.ItemGroup.CELL, "cell");
         registerGroup(ModItems.ItemGroup.CARD, "card");

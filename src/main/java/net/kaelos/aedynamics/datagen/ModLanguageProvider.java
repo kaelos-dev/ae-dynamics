@@ -24,6 +24,16 @@ public class ModLanguageProvider extends LanguageProvider {
         // ==================== Creative Tab ====================
         add("itemGroup." + AED.MOD_ID + ".main", "AE Dynamics", "AE Dynamics");
 
+        // ==================== Materials ====================
+        add(ModItems.ELECTRITE_DUST.get(), "Electrite Dust", "Электритовая пыль");
+        add(ModItems.ELECTRITE_INGOT.get(), "Electrite Ingot", "Электритовый слиток");
+        add(ModItems.QUANTUM_DUST.get(), "Quantum Dust", "Квантовая пыль");
+        add(ModItems.QUANTUM_ELECTRITE_ALLOY.get(), "Quantum-Electrite Alloy", "Квантово-электритовый сплав");
+        add(ModItems.EMPIRITIC_CRYSTAL.get(), "Empiritic Crystal", "Эмпиритический кристалл");
+        add(ModItems.PRINTED_EMPIRITIC_CIRCUIT.get(), "Printed Empiritic Circuit", "Отпечатанный эмпиритический контур");
+        add(ModItems.EMPIRITIC_PROCESSOR.get(), "Empiritic Processor", "Эмпиритический процессор");
+        add(ModItems.CENTRAL_CORE.get(), "Central Core", "Центральное ядро");
+
         // ==================== Storage Components ====================
         add(ModItems.CELL_COMPONENT_1M.get(), "1M ME Item Storage Component", "1М МЭ предметный компонент хранения");
         add(ModItems.CELL_COMPONENT_4M.get(), "4M ME Item Storage Component", "4М МЭ предметный компонент хранения");
@@ -76,6 +86,17 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.CRAFTING_STORAGE_256M.get(), "256M Crafting Storage", "Хранилище для изготовления 256М");
         add(ModBlocks.ADVANCED_PATTERN_PROVIDER.get(), "ME Advanced Pattern Provider", "МЭ продвинутый поставщик шаблонов");
         add(ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get(), "Extreme Molecular Assembler", "Экстремальный молекулярный сборщик");
+
+        // ==================== Tooltips ====================
+        add("tooltip." + AED.MOD_ID + ".molecular_stack_card",
+                "Processes and transfers items in batches up to a full stack per cycle.",
+                "Обрабатывает и переносит предметы пачками до целого стака за цикл.");
+        add("tooltip." + AED.MOD_ID + ".quantum_speed_card",
+                "Accelerates machine cycles to instant speed and boosts bus throughput.",
+                "Ускоряет работу механизмов до мгновенного цикла и повышает скорость шин.");
+        add("tooltip." + AED.MOD_ID + ".expansion_card",
+                "Unlocks an additional row of 9 pattern slots in the Advanced Pattern Provider.",
+                "Открывает дополнительный ряд из 9 слотов шаблонов в продвинутом поставщике.");
 
         // ==================== GUI ====================
         add("gui." + AED.MOD_ID + ".types_infinity", "Infinity", "Бесконечности");

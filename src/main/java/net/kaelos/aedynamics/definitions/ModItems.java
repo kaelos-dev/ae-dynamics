@@ -25,7 +25,8 @@ public class ModItems {
         COMPONENT,
         CELL,
         CARD,
-        EXTREME
+        EXTREME,
+        RESOURCES
     }
 
     public static final DeferredRegister<Item> ITEMS =
@@ -88,6 +89,16 @@ public class ModItems {
 
     public static final RegistryObject<PartItem<ExtremePatternTerminalPart>> EXTREME_PATTERN_TERMINAL = RegisterHelper.registerPart(
             "extreme_pattern_terminal", ExtremePatternTerminalPart.class, ExtremePatternTerminalPart::new, ItemGroup.EXTREME);
+
+    // ==================== Resources ====================
+    public static final RegistryObject<Item> ELECTRITE_DUST = registerItem("electrite_dust", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> ELECTRITE_INGOT = registerItem("electrite_ingot", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> QUANTUM_DUST = registerItem("quantum_dust", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> QUANTUM_ELECTRITE_ALLOY = registerItem("quantum_electrite_alloy", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> EMPIRITIC_CRYSTAL = registerItem("empiritic_crystal", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> PRINTED_EMPIRITIC_CIRCUIT = registerItem("printed_empiritic_circuit", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> EMPIRITIC_PROCESSOR = registerItem("empiritic_processor", Item::new, ItemGroup.RESOURCES);
+    public static final RegistryObject<Item> CENTRAL_CORE = registerItem("central_core", Item::new, ItemGroup.RESOURCES);
 
     // ==================== Register ====================
     public static List<Item> getGroup(ItemGroup group) {

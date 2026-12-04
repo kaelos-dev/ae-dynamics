@@ -19,6 +19,7 @@ public class ModCreativeModeTabs {
                     .title(Component.translatable("itemGroup." + AED.MOD_ID + ".main"))
                     .icon(() -> new ItemStack(ModItems.ADVANCED_ITEM_CELL_HOUSING.get()))
                     .displayItems((displayParameters, output) -> {
+                        ModItems.getGroup(ModItems.ItemGroup.RESOURCES).forEach(output::accept);
                         ModItems.getGroup(ModItems.ItemGroup.COMPONENT).forEach(output::accept);
                         ModItems.getGroup(ModItems.ItemGroup.CELL).forEach(output::accept);
                         ModItems.getGroup(ModItems.ItemGroup.CARD).forEach(output::accept);
