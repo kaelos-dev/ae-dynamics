@@ -87,7 +87,8 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
         }
 
         int currentBatch = Math.max(1, this.aedynamics$batchCount);
-        if (currentBatch >= ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get()) {
+        int maxBatch = aedynamics$getMaxBatchForPlan(supportedPattern);
+        if (currentBatch >= maxBatch) {
             return;
         }
 
@@ -137,13 +138,17 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
         double basePower = ModConfig.ASSEMBLER_QUANTUM_SPEED_POWER.get();
         double requiredPower = basePower + (batch - 1) * (basePower * 0.25);
 
-        if (requiredPower <= 0
-                || grid.getEnergyService().extractAEPower(requiredPower, Actionable.SIMULATE, PowerMultiplier.CONFIG) >= requiredPower - 0.01
-        ) {
-            if (requiredPower > 0) {
-                grid.getEnergyService().extractAEPower(requiredPower, Actionable.MODULATE, PowerMultiplier.CONFIG);
-            }
+        if (requiredPower <= 0) {
             this.progress = COMPLETE_PROGRESS;
+        } else {
+            double remainingFraction = Math.max(0.0, (COMPLETE_PROGRESS - this.progress) / COMPLETE_PROGRESS);
+            double neededNow = Math.max(1.0, requiredPower * remainingFraction);
+            double extracted = grid.getEnergyService().extractAEPower(neededNow, Actionable.MODULATE, PowerMultiplier.CONFIG);
+            if (extracted >= neededNow - 0.01) {
+                this.progress = COMPLETE_PROGRESS;
+            } else if (extracted > 0) {
+                this.progress += (extracted / requiredPower) * COMPLETE_PROGRESS;
+            }
         }
     }
 
@@ -165,7 +170,7 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
             stack.setCount(chunk);
             ItemStack remaining = aedynamics$pushBatchOutput(stack);
             if (!remaining.isEmpty()) {
-                // Target refused further items; drop remaining at assembler position to prevent loss
+                // Target refused further items; drop remaining chunk and continue draining so nothing is lost
                 if (this.level != null && !this.level.isClientSide()) {
                     net.minecraft.world.Containers.dropItemStack(
                             this.level,
@@ -175,10 +180,22 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
                             remaining
                     );
                 }
-                break;
             }
             totalExtraItems -= chunk;
         }
+    }
+
+    @Unique
+    private int aedynamics$getMaxBatchForPlan(IMolecularAssemblerSupportedPattern pattern) {
+        int configMax = ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get();
+        var outputs = pattern.getOutputs();
+        if (outputs.length > 0 && outputs[0].what() instanceof appeng.api.stacks.AEItemKey outKey) {
+            int maxStack = Math.max(1, outKey.getMaxStackSize());
+            int perCraft = (int) Math.max(1, outputs[0].amount());
+            int craftsPerStack = Math.max(1, maxStack / perCraft);
+            return Math.min(configMax, craftsPerStack * 8);
+        }
+        return configMax;
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"), remap = true)

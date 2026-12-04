@@ -142,7 +142,8 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         }
 
         int currentBatch = Math.max(1, this.pendingBatchCount);
-        if (currentBatch >= ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get()) {
+        int maxBatch = getMaxBatchForPlan(extremePlan);
+        if (currentBatch >= maxBatch) {
             return false;
         }
 
@@ -171,6 +172,19 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
         return true;
     }
 
+    private int getMaxBatchForPlan(ExtremePatternDetails plan) {
+        int configMax = ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get();
+        var outputs = plan.getOutputs();
+        if (outputs.length > 0 && outputs[0].what() instanceof AEItemKey outKey) {
+            int maxStack = Math.max(1, outKey.getMaxStackSize());
+            int perCraft = (int) Math.max(1, outputs[0].amount());
+            int craftsPerStack = Math.max(1, maxStack / perCraft);
+            // Keep a single cycle within 8 stacks so PatternProvider's 9-slot return inventory never overflows
+            return Math.min(configMax, craftsPerStack * 8);
+        }
+        return configMax;
+    }
+
     private void wakeUp() {
         getMainNode().ifPresent((grid, node) -> grid.getTickManager().wakeDevice(node));
     }
@@ -192,7 +206,9 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
                 this.saveChanges();
             }
 
-            ejectRemainders();
+            if (this.myPlan == null) {
+                ejectRemainders();
+            }
             return hasWork() ? TickRateModulation.URGENT : TickRateModulation.SLEEP;
         }
 
@@ -214,13 +230,17 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkInvBlockEntit
             double basePower = ModConfig.ASSEMBLER_QUANTUM_SPEED_POWER.get();
             double requiredPower = basePower + (batch - 1) * (basePower * 0.25);
 
-            if (requiredPower <= 0
-                    || grid.getEnergyService().extractAEPower(requiredPower, Actionable.SIMULATE, PowerMultiplier.CONFIG) >= requiredPower - 0.01
-            ) {
-                if (requiredPower > 0) {
-                    grid.getEnergyService().extractAEPower(requiredPower, Actionable.MODULATE, PowerMultiplier.CONFIG);
-                }
+            if (requiredPower <= 0) {
                 this.progress = 100.0;
+            } else {
+                double remainingFraction = Math.max(0.0, (100.0 - this.progress) / 100.0);
+                double neededNow = Math.max(1.0, requiredPower * remainingFraction);
+                double extracted = grid.getEnergyService().extractAEPower(neededNow, Actionable.MODULATE, PowerMultiplier.CONFIG);
+                if (extracted >= neededNow - 0.01) {
+                    this.progress = 100.0;
+                } else if (extracted > 0) {
+                    this.progress += (extracted / requiredPower) * 100.0;
+                }
             }
         } else {
             int speed;

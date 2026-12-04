@@ -140,6 +140,12 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
                 if (powerReq > powerThreshold) {
                     source.extractAEPower(powerConsumption, Actionable.MODULATE, PowerMultiplier.CONFIG);
                     this.processingTime += speedFactor;
+                } else if (powerReq > 0.01 && powerConsumption > 0) {
+                    double extracted = source.extractAEPower(powerReq, Actionable.MODULATE, PowerMultiplier.CONFIG);
+                    if (extracted > 0) {
+                        int scaledProgress = Math.max(1, (int) Math.floor(speedFactor * (extracted / powerConsumption)));
+                        this.processingTime += scaledProgress;
+                    }
                 }
             });
 
