@@ -181,7 +181,7 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
         }
     }
 
-    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    @Inject(method = "saveAdditional", at = @At("TAIL"), remap = true)
     private void onSaveAdditional(CompoundTag data, CallbackInfo ci) {
         if (this.aedynamics$batchCount > 1) {
             data.putInt(NBT_BATCH_COUNT, this.aedynamics$batchCount);
