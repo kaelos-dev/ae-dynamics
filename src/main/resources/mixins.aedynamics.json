@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.kaelos.aedynamics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "mixins.aedynamics.refmap.json",
+  "mixins": [
+    "BasicCellInventoryMixin",
+    "CraftingCPUClusterMixin",
+    "InscriberBlockEntityMixin",
+    "IOBusPartMixin",
+    "IOPortBlockEntityMixin",
+    "MolecularAssemblerBlockEntityMixin"
+  ],
+  "client": [
+    "client.StyleManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
