@@ -1,0 +1,71 @@
+{
+  "includes": ["common/common.json"],
+  "background": {
+    "texture": "aedynamics:textures/guis/extreme_pattern_terminal.png",
+    "textureWidth": 512,
+    "textureHeight": 512,
+    "srcRect": [0, 0, 248, 282]
+  },
+  "slots": {
+    "CRAFTING_GRID": {
+      "left": 8,
+      "top": 19,
+      "grid": "BREAK_AFTER_9COLS"
+    },
+    "CRAFTING_RESULT": {
+      "left": 195,
+      "top": 48
+    },
+    "BLANK_PATTERN": {
+      "left": 195,
+      "top": 94
+    },
+    "ENCODED_PATTERN": {
+      "left": 195,
+      "top": 134
+    },
+    "PLAYER_INVENTORY": {
+      "left": 44,
+      "top": 196,
+      "grid": "BREAK_AFTER_9COLS"
+    },
+    "PLAYER_HOTBAR": {
+      "left": 44,
+      "top": 254,
+      "grid": "HORIZONTAL"
+    }
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "item.aedynamics.extreme_pattern_terminal"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    },
+    "player_inventory_title": {
+      "text": {
+        "translate": "container.inventory"
+      },
+      "position": {
+        "left": 44,
+        "top": 185
+      }
+    }
+  },
+  "widgets": {
+    "verticalToolbar": {
+      "top": -10000
+    },
+    "clearPattern": {
+      "left": 173,
+      "top": 18
+    },
+    "encodePattern": {
+      "left": 173,
+      "top": 112
+    }
+  }
+}
