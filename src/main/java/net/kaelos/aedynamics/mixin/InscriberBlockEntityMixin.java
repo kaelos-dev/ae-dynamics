@@ -7,7 +7,7 @@ import appeng.api.networking.energy.IEnergyService;
 import appeng.api.networking.energy.IEnergySource;
 import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.upgrades.IUpgradeInventory;
-import appeng.blockentity.grid.AENetworkPowerBlockEntity;
+import appeng.blockentity.grid.AENetworkedPoweredBlockEntity;
 import appeng.blockentity.misc.InscriberBlockEntity;
 import appeng.core.definitions.AEItems;
 import appeng.recipes.handlers.InscriberProcessType;
@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = {InscriberBlockEntity.class}, remap = false)
-public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntity {
+public abstract class InscriberBlockEntityMixin extends AENetworkedPoweredBlockEntity {
     @Shadow @Final private AppEngInternalInventory topItemHandler;
     @Shadow @Final private AppEngInternalInventory bottomItemHandler;
     @Shadow @Final private AppEngInternalInventory sideItemHandler;
@@ -220,7 +220,7 @@ public abstract class InscriberBlockEntityMixin extends AENetworkPowerBlockEntit
         if (outputSlot.isEmpty()) {
             batch = Math.min(batch, maxStackSize / perCraft);
         } else {
-            if (!ItemStack.isSameItemSameTags(outputSlot, resultTemplate)) {
+            if (!ItemStack.isSameItemSameComponents(outputSlot, resultTemplate)) {
                 return 0;
             }
             int spaceLeft = maxStackSize - outputSlot.getCount();

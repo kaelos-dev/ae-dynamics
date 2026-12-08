@@ -6,13 +6,13 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
+import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
 import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
 import net.kaelos.aedynamics.network.ExtremePatternTransferPacket;
-import net.kaelos.aedynamics.network.ModNetwork;
-import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,7 +72,7 @@ public class ExtremePatternTransferHandler<R> implements IRecipeTransferHandler<
             }
         }
 
-        ModNetwork.CHANNEL.sendToServer(new ExtremePatternTransferPacket(container.containerId, gridItems));
+        PacketDistributor.sendToServer(new ExtremePatternTransferPacket(container.containerId, gridItems));
         return null;
     }
 
@@ -82,10 +82,6 @@ public class ExtremePatternTransferHandler<R> implements IRecipeTransferHandler<
                 .copy();
     }
 
-    /**
-     * Mirrors Re:Avaritia's ExtremeCraftingTableCategory centering for shaped recipes smaller than 9x9
-     * without introducing a compile-time dependency on Re:Avaritia classes.
-     */
     private static boolean tryMapShapedRecipe(Object recipe, List<IRecipeSlotView> inputSlots, ItemStack[] gridItems) {
         if (recipe == null) {
             return false;

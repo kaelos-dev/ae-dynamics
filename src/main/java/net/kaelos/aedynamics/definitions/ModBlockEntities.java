@@ -8,16 +8,17 @@ import appeng.blockentity.crafting.CraftingBlockEntity;
 import appeng.blockentity.crafting.CraftingMonitorBlockEntity;
 import com.google.common.base.Preconditions;
 import net.kaelos.aedynamics.AED;
-import net.kaelos.aedynamics.entity.crafting.AdvancedPatternProviderBlockEntity;
-import net.kaelos.aedynamics.entity.crafting.ExtremeMolecularAssemblerBlockEntity;
+import net.kaelos.aedynamics.entity.crafting.molecularassembler.ExtremeMolecularAssemblerBlockEntity;
+import net.kaelos.aedynamics.entity.crafting.provider.AdvancedPatternProviderBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
@@ -25,10 +26,10 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unused")
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, AED.MOD_ID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, AED.MOD_ID);
 
     // ==================== Crafting ====================
-    public static final RegistryObject<BlockEntityType<CraftingBlockEntity>> ADVANCED_CRAFTING_UNITS = create(
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CraftingBlockEntity>> ADVANCED_CRAFTING_UNITS = create(
             "advanced_crafting_units",
             CraftingBlockEntity.class,
             CraftingBlockEntity::new,
@@ -43,7 +44,7 @@ public class ModBlockEntities {
             ModBlocks.CRAFTING_STORAGE_256M
     );
 
-    public static final RegistryObject<BlockEntityType<CraftingMonitorBlockEntity>> ADVANCED_CRAFTING_MONITOR = create(
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CraftingMonitorBlockEntity>> ADVANCED_CRAFTING_MONITOR = create(
             "advanced_crafting_monitor",
             CraftingMonitorBlockEntity.class,
             CraftingMonitorBlockEntity::new,
@@ -51,7 +52,7 @@ public class ModBlockEntities {
     );
 
     // ==================== Pattern Provider ====================
-    public static final RegistryObject<BlockEntityType<AdvancedPatternProviderBlockEntity>> ADVANCED_PATTERN_PROVIDER_BE = create(
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedPatternProviderBlockEntity>> ADVANCED_PATTERN_PROVIDER_BE = create(
             "advanced_pattern_provider_be",
             AdvancedPatternProviderBlockEntity.class,
             AdvancedPatternProviderBlockEntity::new,
@@ -59,22 +60,27 @@ public class ModBlockEntities {
     );
 
     // ==================== Extreme ====================
-    public static final RegistryObject<BlockEntityType<ExtremeMolecularAssemblerBlockEntity>> EXTREME_MOLECULAR_ASSEMBLER_BE = create(
-            "extreme_molecular_assembler_be",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtremeMolecularAssemblerBlockEntity>> EXTREME_MOLECULAR_ASSEMBLER_BE = create(
+            "extreme_molecular_assembler",
             ExtremeMolecularAssemblerBlockEntity.class,
             ExtremeMolecularAssemblerBlockEntity::new,
             ModBlocks.EXTREME_MOLECULAR_ASSEMBLER
     );
 
     // ==================== Register ====================
-    @SuppressWarnings("DataFlowIssue")
+    @SuppressWarnings({"DataFlowIssue", "unchecked"})
     @SafeVarargs
-    public static <T extends AEBaseBlockEntity> RegistryObject<BlockEntityType<T>> create(String id, Class<T> entityClass, BlockEntityFactory<T> factory, RegistryObject<? extends AEBaseEntityBlock<?>>... blockObjects) {
+    public static <T extends AEBaseBlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> create(
+            String id,
+            Class<T> entityClass,
+            BlockEntityFactory<T> factory,
+            DeferredHolder<Block, ? extends AEBaseEntityBlock<?>>... blockObjects
+    ) {
         Preconditions.checkArgument(blockObjects.length > 0, "Must provide at least one block!");
 
         return BLOCK_ENTITIES.register(id, () -> {
             AEBaseEntityBlock<?>[] blocks = Arrays.stream(blockObjects)
-                    .map(RegistryObject::get)
+                    .map(DeferredHolder::get)
                     .toArray(AEBaseEntityBlock[]::new);
 
             AtomicReference<BlockEntityType<T>> typeHolder = new AtomicReference<>();
@@ -97,7 +103,6 @@ public class ModBlockEntities {
             }
 
             for (var block : blocks) {
-                @SuppressWarnings("unchecked")
                 AEBaseEntityBlock<T> baseBlock = (AEBaseEntityBlock<T>) block;
                 baseBlock.setBlockEntity(entityClass, type, clientTicker, serverTicker);
             }
@@ -113,4 +118,6 @@ public class ModBlockEntities {
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }
+
+    private ModBlockEntities() {}
 }

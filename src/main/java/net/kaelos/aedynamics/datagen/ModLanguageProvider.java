@@ -6,7 +6,7 @@ import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class ModLanguageProvider extends LanguageProvider {
     private final boolean ru;
@@ -22,7 +22,7 @@ public class ModLanguageProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         // ==================== Creative Tab ====================
-        add("itemGroup." + AED.MOD_ID + ".main", "AE Dynamics", "AE Dynamics");
+        add("creativetab." + AED.MOD_ID + ".main", "AE Dynamics", "AE Dynamics");
 
         // ==================== Materials ====================
         add(ModItems.ELECTRITE_DUST.get(), "Electrite Dust", "Электритовая пыль");

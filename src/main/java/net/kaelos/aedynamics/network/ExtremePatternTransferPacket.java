@@ -1,15 +1,24 @@
 package net.kaelos.aedynamics.network;
 
-import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
+import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
-import net.minecraft.network.FriendlyByteBuf;
+import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
+public class ExtremePatternTransferPacket implements CustomPacketPayload {
+    public static final Type<ExtremePatternTransferPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "extreme_pattern_transfer"));
 
-public class ExtremePatternTransferPacket {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ExtremePatternTransferPacket> STREAM_CODEC =
+            StreamCodec.of(ExtremePatternTransferPacket::encode, ExtremePatternTransferPacket::decode);
+
     private final int containerId;
     private final ItemStack[] items;
 
@@ -22,31 +31,34 @@ public class ExtremePatternTransferPacket {
         }
     }
 
-    public static void encode(ExtremePatternTransferPacket msg, FriendlyByteBuf buf) {
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    private static void encode(RegistryFriendlyByteBuf buf, ExtremePatternTransferPacket msg) {
         buf.writeVarInt(msg.containerId);
         for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
-            buf.writeItem(msg.items[i]);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, msg.items[i]);
         }
     }
 
-    public static ExtremePatternTransferPacket decode(FriendlyByteBuf buf) {
+    private static ExtremePatternTransferPacket decode(RegistryFriendlyByteBuf buf) {
         int containerId = buf.readVarInt();
         ItemStack[] items = new ItemStack[ExtremeRecipeHelper.GRID_SLOTS];
         for (int i = 0; i < ExtremeRecipeHelper.GRID_SLOTS; i++) {
-            items[i] = buf.readItem();
+            items[i] = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         }
-
         return new ExtremePatternTransferPacket(containerId, items);
     }
 
-    public static void handle(ExtremePatternTransferPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer player = ctx.getSender();
-        if (player != null && player.containerMenu instanceof ExtremePatternTerminalMenu menu
-                && menu.containerId == msg.containerId) {
-            menu.setGridFromTransfer(msg.items);
-        }
-
-        ctx.setPacketHandled(true);
+    public static void handle(ExtremePatternTransferPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof ExtremePatternTerminalMenu menu
+                    && menu.containerId == msg.containerId) {
+                menu.setGridFromTransfer(msg.items);
+            }
+        });
     }
 }

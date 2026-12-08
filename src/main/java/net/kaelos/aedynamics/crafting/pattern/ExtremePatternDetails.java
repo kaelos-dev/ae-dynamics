@@ -5,14 +5,16 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
+import net.kaelos.aedynamics.definitions.ModDataComponents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -29,16 +31,17 @@ public class ExtremePatternDetails implements IPatternDetails {
 
     private final AEItemKey definition;
     private final ResourceLocation recipeId;
-    private final Recipe<Container> recipe;
+    private final Recipe<CraftingInput> recipe;
     private final int[] inputSlots;
     private final IInput[] inputs;
-    private final GenericStack[] outputs;
+    private final List<GenericStack> outputs;
 
     public ExtremePatternDetails(AEItemKey definition, Level level) {
         this.definition = Objects.requireNonNull(definition, "definition");
-        CompoundTag tag = definition.getTag();
+        CustomData customData = definition.get(ModDataComponents.EXTREME_PATTERN_DATA.get());
+        CompoundTag tag = customData != null ? customData.copyTag() : null;
         if (tag == null || !tag.contains(NBT_RECIPE, Tag.TAG_STRING)) {
-            throw new IllegalArgumentException("Missing recipe id in extreme pattern NBT");
+            throw new IllegalArgumentException("Missing recipe id in extreme pattern data");
         }
 
         this.recipeId = ResourceLocation.tryParse(tag.getString(NBT_RECIPE));
@@ -56,7 +59,7 @@ public class ExtremePatternDetails implements IPatternDetails {
                 continue;
             }
 
-            ItemStack stack = ItemStack.of(entry);
+            ItemStack stack = ItemStack.parseOptional(level.registryAccess(), entry);
             if (stack.isEmpty()) {
                 continue;
             }
@@ -77,7 +80,7 @@ public class ExtremePatternDetails implements IPatternDetails {
         this.inputSlots = slotList.stream().mapToInt(Integer::intValue).toArray();
         this.inputs = inputList.toArray(IInput[]::new);
 
-        ItemStack outStack = ItemStack.of(tag.getCompound(NBT_OUTPUT));
+        ItemStack outStack = ItemStack.parseOptional(level.registryAccess(), tag.getCompound(NBT_OUTPUT));
         if (outStack.isEmpty()) {
             outStack = this.recipe.getResultItem(level.registryAccess()).copy();
         }
@@ -87,7 +90,7 @@ public class ExtremePatternDetails implements IPatternDetails {
             throw new IllegalStateException("Extreme pattern has empty output");
         }
 
-        this.outputs = new GenericStack[]{new GenericStack(outKey, outStack.getCount())};
+        this.outputs = List.of(new GenericStack(outKey, outStack.getCount()));
     }
 
     @Override
@@ -101,7 +104,7 @@ public class ExtremePatternDetails implements IPatternDetails {
     }
 
     @Override
-    public GenericStack[] getOutputs() {
+    public List<GenericStack> getOutputs() {
         return this.outputs;
     }
 
@@ -115,14 +118,11 @@ public class ExtremePatternDetails implements IPatternDetails {
     }
 
     public ItemStack assemble(CraftingContainer container, Level level) {
-        if (!this.recipe.matches(container, level)) {
-            return ItemStack.EMPTY;
-        }
-        return this.recipe.assemble(container, level.registryAccess());
+        return ExtremeRecipeHelper.assembleRecipe(this.recipe, container, level);
     }
 
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer container) {
-        return this.recipe.getRemainingItems(container);
+        return ExtremeRecipeHelper.getRemainingItems(this.recipe, container);
     }
 
     @Override

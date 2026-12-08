@@ -5,9 +5,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
-import net.minecraftforge.client.model.generators.BlockModelBuilder;
-import net.minecraftforge.client.model.generators.ModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.ModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 
 public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
@@ -42,14 +43,16 @@ public class ModPartModelProvider extends ModelProvider<BlockModelBuilder> {
         ResourceLocation dark = modLoc("part/extreme_pattern_encoding_terminal_dark");
         trackTextures(sides, sidesStatus, back, front, bright, medium, dark);
 
-        withExistingParent("extreme_pattern_terminal_base", ResourceLocation.fromNamespaceAndPath("ae2", "part/display_base"))
+        getBuilder("extreme_pattern_terminal_base")
+                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("ae2", "part/display_base")))
                 .texture("sides", sides)
                 .texture("sidesStatus", sidesStatus)
                 .texture("back", back)
                 .texture("front", front)
                 .texture("particle", back);
 
-        withExistingParent("extreme_pattern_terminal_off", ResourceLocation.fromNamespaceAndPath("ae2", "part/display_off"))
+        getBuilder("extreme_pattern_terminal_off")
+                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("ae2", "part/display_off")))
                 .texture("lightsBright", bright)
                 .texture("lightsMedium", medium)
                 .texture("lightsDark", dark);

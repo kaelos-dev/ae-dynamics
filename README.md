@@ -48,8 +48,8 @@ An [Applied Energistics 2][ae2] addon for [Minecraft] introducing high-tier stor
 ---
 
 ## 📦 Requirements & Compatibility
-* **Minecraft**: `1.20.1` (Forge `47.4+`)
-* **Required**: [Applied Energistics 2][ae2] (`15.4+`)
+* **Minecraft**: `1.21.1` (NeoForge `21.1.268+`)
+* **Required**: [Applied Energistics 2][ae2] (`19.2.7+`)
 * **Optional**: [JEI][jei] (recipe viewing & 9×9 transfer), [Re:Avaritia][reavaritia] (9×9 extreme crafting recipes)
 
 ---
@@ -58,11 +58,11 @@ An [Applied Energistics 2][ae2] addon for [Minecraft] introducing high-tier stor
 
 This project is licensed under the [MIT License][license].
 
-[version_badge]: https://img.shields.io/github/v/release/kaelos-dev/ae-dynamics?style=for-the-badge&logo=github&color=%23181717
+[version_badge]: https://img.shields.io/badge/version-1.2.2--1.21.1--neoforge-181717?style=for-the-badge&logo=github
 [total_downloads_cf_badge]: https://img.shields.io/curseforge/dt/1610437?style=for-the-badge&logo=curseforge&label=CurseForge&color=%23F16436
 [license_badge]: https://img.shields.io/github/license/kaelos-dev/ae-dynamics?style=for-the-badge
 
-[version_link]: https://github.com/kaelos-dev/ae-dynamics/releases/latest
+[version_link]: https://github.com/kaelos-dev/ae-dynamics/releases/tag/v1.2.2-1.21.1-neoforge
 [curseforge]: https://www.curseforge.com/minecraft/mc-mods/ae-dynamics
 [license]: LICENSE
 [minecraft]: https://www.minecraft.net/

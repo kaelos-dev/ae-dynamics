@@ -6,19 +6,20 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModCreativeModeTabs {
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AED.MOD_ID);
+    public static DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AED.MOD_ID);
 
     @SuppressWarnings("unused")
-    public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main",
             () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup." + AED.MOD_ID + ".main"))
+                    .title(Component.translatable("creativetab." + AED.MOD_ID + ".main"))
                     .icon(() -> new ItemStack(ModItems.ADVANCED_ITEM_CELL_HOUSING.get()))
-                    .displayItems((displayParameters, output) -> {
+                    .displayItems(((itemDisplayParameters, output) -> {
                         ModItems.getGroup(ModItems.ItemGroup.RESOURCES).forEach(output::accept);
                         ModItems.getGroup(ModItems.ItemGroup.COMPONENT).forEach(output::accept);
                         ModItems.getGroup(ModItems.ItemGroup.CELL).forEach(output::accept);
@@ -31,9 +32,11 @@ public class ModCreativeModeTabs {
                         output.accept(ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get());
 
                         ModBlocks.getBlocks(CraftingUnitBlock.class).forEach(output::accept);
-                    }).build());
+                    })).build());
 
     public static void register(IEventBus eventBus) {
         TABS.register(eventBus);
     }
+
+    private ModCreativeModeTabs() {}
 }

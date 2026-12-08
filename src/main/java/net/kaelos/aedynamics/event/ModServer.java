@@ -9,18 +9,16 @@ import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.crafting.pattern.ExtremePatternDecoder;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModItems;
-import net.kaelos.aedynamics.network.ModNetwork;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @SuppressWarnings("unused")
-@Mod.EventBusSubscriber(modid = AED.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = AED.MOD_ID)
 public class ModServer {
     @SubscribeEvent
     public static void onCommonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            ModNetwork.register();
             PatternDetailsHelper.registerDecoder(ExtremePatternDecoder.INSTANCE);
 
             // Molecular Stack Card — batching / high-volume operations
@@ -39,7 +37,7 @@ public class ModServer {
             Upgrades.add(ModItems.QUANTUM_SPEED_CARD.get(), AEBlocks.MOLECULAR_ASSEMBLER, 1);
             Upgrades.add(ModItems.QUANTUM_SPEED_CARD.get(), ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get(), 1);
 
-            // Expansion Card — extra pattern rows in Advanced Pattern Provider only
+            // Expansion Card — extra pattern rows in Advanced Pattern Provider
             String patternProviderGroup = "block." + AED.MOD_ID + ".advanced_pattern_provider";
             Upgrades.add(ModItems.EXPANSION_CARD.get(), ModBlocks.ADVANCED_PATTERN_PROVIDER.get(), 2, patternProviderGroup);
             Upgrades.add(ModItems.EXPANSION_CARD.get(), ModItems.ADVANCED_PATTERN_PROVIDER.get(), 2, patternProviderGroup);

@@ -16,14 +16,20 @@ out
 # gradle
 build
 .gradle
+.kotlin
 
 # other
 eclipse
 run
 run-data
-src/generated
+runData
+src/generated/resources/.cache
 src/main/resources/META-INF
 src/main/resources/pack.mcmeta
+logs
+*.log
+.DS_Store
+.vscode
 
 # Files from Forge MDK
 forge*changelog.txt

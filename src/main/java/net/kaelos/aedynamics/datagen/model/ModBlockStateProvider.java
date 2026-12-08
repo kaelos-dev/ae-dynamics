@@ -3,8 +3,8 @@ package net.kaelos.aedynamics.datagen.model;
 import appeng.block.crafting.CraftingUnitBlock;
 import appeng.block.crafting.PushDirection;
 import net.kaelos.aedynamics.AED;
-import net.kaelos.aedynamics.block.crafting.AdvancedCraftingUnitType;
-import net.kaelos.aedynamics.block.crafting.AdvancedPatternProviderBlock;
+import net.kaelos.aedynamics.block.unit.AdvancedCraftingUnitType;
+import net.kaelos.aedynamics.block.provider.AdvancedPatternProviderBlock;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.generators.BlockModelBuilder;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Objects;
 
@@ -176,6 +176,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private static String blockName(Block block) {
-        return Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)).getPath();
+        return Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)).getPath();
     }
 }

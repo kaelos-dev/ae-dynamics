@@ -9,12 +9,13 @@ import appeng.api.stacks.KeyCounter;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.blockentity.crafting.IMolecularAssemblerSupportedPattern;
 import appeng.blockentity.crafting.MolecularAssemblerBlockEntity;
-import appeng.blockentity.grid.AENetworkInvBlockEntity;
+import appeng.blockentity.grid.AENetworkedInvBlockEntity;
 import appeng.util.inv.AppEngInternalInventory;
 import net.kaelos.aedynamics.config.ModConfig;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -33,7 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Mixin(value = MolecularAssemblerBlockEntity.class, remap = false)
-public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlockEntity {
+public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkedInvBlockEntity {
     @Unique
     private static final double COMPLETE_PROGRESS = 100.0;
     @Unique
@@ -189,24 +190,24 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
     private int aedynamics$getMaxBatchForPlan(IMolecularAssemblerSupportedPattern pattern) {
         int configMax = ModConfig.ASSEMBLER_MOLECULAR_STACK_MAX_BATCH.get();
         var outputs = pattern.getOutputs();
-        if (outputs.length > 0 && outputs[0].what() instanceof appeng.api.stacks.AEItemKey outKey) {
+        if (!outputs.isEmpty() && outputs.getFirst().what() instanceof appeng.api.stacks.AEItemKey outKey) {
             int maxStack = Math.max(1, outKey.getMaxStackSize());
-            int perCraft = (int) Math.max(1, outputs[0].amount());
+            int perCraft = (int) Math.max(1, outputs.getFirst().amount());
             int craftsPerStack = Math.max(1, maxStack / perCraft);
             return Math.min(configMax, craftsPerStack * 8);
         }
         return configMax;
     }
 
-    @Inject(method = "saveAdditional", at = @At("TAIL"), remap = true)
-    private void onSaveAdditional(CompoundTag data, CallbackInfo ci) {
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void onSaveAdditional(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         if (this.aedynamics$batchCount > 1) {
             data.putInt(NBT_BATCH_COUNT, this.aedynamics$batchCount);
         }
     }
 
     @Inject(method = "loadTag", at = @At("TAIL"))
-    private void onLoadTag(CompoundTag data, CallbackInfo ci) {
+    private void onLoadTag(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         this.aedynamics$batchCount = data.contains(NBT_BATCH_COUNT) ? Math.max(0, data.getInt(NBT_BATCH_COUNT)) : 0;
     }
 
@@ -259,7 +260,7 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkInvBlo
             }
 
             if (!current.isEmpty() && (incoming.hasCraftingRemainingItem()
-                    || !ItemStack.isSameItemSameTags(current, incoming)
+                    || !ItemStack.isSameItemSameComponents(current, incoming)
                     || current.getCount() != incoming.getCount())) {
                 return false;
             }

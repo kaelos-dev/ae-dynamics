@@ -12,7 +12,8 @@ import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -24,15 +25,15 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(PackOutput output) {
-        super(output);
+    public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override
-    protected void buildRecipes(@NotNull Consumer<FinishedRecipe> consumer) {
+    protected void buildRecipes(@NotNull RecipeOutput consumer) {
         buildMaterialRecipes(consumer);
         buildCardRecipes(consumer);
         buildCellRecipes(consumer);
@@ -40,7 +41,7 @@ public class ModRecipeProvider extends RecipeProvider {
         buildMachineRecipes(consumer);
     }
 
-    private void buildMaterialRecipes(Consumer<FinishedRecipe> consumer) {
+    private void buildMaterialRecipes(RecipeOutput consumer) {
         // 2x Fluix Dust + 1x Redstone + 1x Glowstone Dust -> 2x Electrite Dust
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ELECTRITE_DUST.get(), 2)
                 .requires(AEItems.FLUIX_DUST, 2)
@@ -107,7 +108,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer, id("materials/central_core"));
     }
 
-    private void buildCardRecipes(Consumer<FinishedRecipe> consumer) {
+    private void buildCardRecipes(RecipeOutput consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.EMPIRITIC_CARD.get())
                 .pattern("EP ")
                 .pattern("EC ")
@@ -148,7 +149,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer, id("cards/quantum_speed_card"));
     }
 
-    private void buildCellRecipes(Consumer<FinishedRecipe> consumer) {
+    private void buildCellRecipes(RecipeOutput consumer) {
         // Cell Housings
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ADVANCED_ITEM_CELL_HOUSING.get())
                 .pattern("GQG")
@@ -209,7 +210,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storageCell(consumer, "cells/fluid_storage_cell_256m", ModItems.FLUID_STORAGE_CELL_256M.get(), ModItems.ADVANCED_FLUID_CELL_HOUSING.get(), ModItems.FLUID_CELL_COMPONENT_256M.get());
     }
 
-    private void buildCraftingUnitRecipes(Consumer<FinishedRecipe> consumer) {
+    private void buildCraftingUnitRecipes(RecipeOutput consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .pattern("EPE")
                 .pattern("CUC")
@@ -267,7 +268,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer, id("crafting/crafting_accelerator_729x"));
     }
 
-    private void buildMachineRecipes(Consumer<FinishedRecipe> consumer) {
+    private void buildMachineRecipes(RecipeOutput consumer) {
         // Advanced Pattern Provider (block + part conversion)
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
                 .pattern("EPE")
@@ -316,7 +317,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private void cellComponent(
-            Consumer<FinishedRecipe> consumer,
+            RecipeOutput consumer,
             String path,
             ItemLike result,
             ItemLike previousTier,
@@ -336,7 +337,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private void storageCell(
-            Consumer<FinishedRecipe> consumer,
+            RecipeOutput consumer,
             String path,
             ItemLike cell,
             ItemLike housing,
@@ -350,7 +351,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private void craftingStorage(
-            Consumer<FinishedRecipe> consumer,
+            RecipeOutput consumer,
             String path,
             ItemLike result,
             ItemLike component

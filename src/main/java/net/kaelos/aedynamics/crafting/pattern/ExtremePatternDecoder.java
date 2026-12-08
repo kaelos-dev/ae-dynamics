@@ -3,7 +3,7 @@ package net.kaelos.aedynamics.crafting.pattern;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.IPatternDetailsDecoder;
 import appeng.api.stacks.AEItemKey;
-import net.kaelos.aedynamics.item.ExtremePatternItem;
+import net.kaelos.aedynamics.item.pattern.ExtremePatternItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ public final class ExtremePatternDecoder implements IPatternDetailsDecoder {
     }
 
     @Override
-    public @Nullable IPatternDetails decodePattern(ItemStack what, Level level, boolean tryRecovery) {
+    public @Nullable IPatternDetails decodePattern(ItemStack what, Level level) {
         AEItemKey key = AEItemKey.of(what);
         return decodePattern(key, level);
     }

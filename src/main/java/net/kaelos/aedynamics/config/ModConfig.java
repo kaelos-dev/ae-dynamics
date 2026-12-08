@@ -1,26 +1,26 @@
 package net.kaelos.aedynamics.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ModConfig {
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
-    public static final ForgeConfigSpec.IntValue QUANTUM_SPEED_BUS_OPERATIONS;
-    public static final ForgeConfigSpec.IntValue MOLECULAR_STACK_BUS_OPERATIONS;
-    public static final ForgeConfigSpec.IntValue COMBINED_BUS_OPERATIONS;
+    public static final ModConfigSpec.IntValue QUANTUM_SPEED_BUS_OPERATIONS;
+    public static final ModConfigSpec.IntValue MOLECULAR_STACK_BUS_OPERATIONS;
+    public static final ModConfigSpec.IntValue COMBINED_BUS_OPERATIONS;
 
-    public static final ForgeConfigSpec.IntValue IO_PORT_QUANTUM_SPEED_ITEMS;
-    public static final ForgeConfigSpec.IntValue IO_PORT_MOLECULAR_STACK_ITEMS;
-    public static final ForgeConfigSpec.IntValue IO_PORT_COMBINED_ITEMS;
+    public static final ModConfigSpec.IntValue IO_PORT_QUANTUM_SPEED_ITEMS;
+    public static final ModConfigSpec.IntValue IO_PORT_MOLECULAR_STACK_ITEMS;
+    public static final ModConfigSpec.IntValue IO_PORT_COMBINED_ITEMS;
 
-    public static final ForgeConfigSpec.IntValue INSCRIBER_QUANTUM_SPEED_POWER;
-    public static final ForgeConfigSpec.IntValue INSCRIBER_MOLECULAR_STACK_MAX_BATCH;
+    public static final ModConfigSpec.IntValue INSCRIBER_QUANTUM_SPEED_POWER;
+    public static final ModConfigSpec.IntValue INSCRIBER_MOLECULAR_STACK_MAX_BATCH;
 
-    public static final ForgeConfigSpec.IntValue ASSEMBLER_QUANTUM_SPEED_POWER;
-    public static final ForgeConfigSpec.IntValue ASSEMBLER_MOLECULAR_STACK_MAX_BATCH;
+    public static final ModConfigSpec.IntValue ASSEMBLER_QUANTUM_SPEED_POWER;
+    public static final ModConfigSpec.IntValue ASSEMBLER_MOLECULAR_STACK_MAX_BATCH;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("upgrades");
         QUANTUM_SPEED_BUS_OPERATIONS = builder

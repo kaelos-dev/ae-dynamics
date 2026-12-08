@@ -6,9 +6,10 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Objects;
 
@@ -31,7 +32,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         ResourceLocation frontTex = modLoc("part/advanced_pattern_provider");
         trackTextures(sidesTex, backTex, frontTex);
 
-        withExistingParent(itemName(ModItems.ADVANCED_PATTERN_PROVIDER.get()), ae2Loc("item/cable_interface"))
+        getBuilder(itemName(ModItems.ADVANCED_PATTERN_PROVIDER.get()))
+                .parent(new ModelFile.UncheckedModelFile(ae2Loc("item/cable_interface")))
                 .texture("sides", sidesTex)
                 .texture("back", backTex)
                 .texture("front", frontTex);
@@ -44,7 +46,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         ResourceLocation termDark = modLoc("part/extreme_pattern_encoding_terminal_dark");
         trackTextures(termSides, termBack, termFront, termBright, termMedium, termDark);
 
-        withExistingParent(itemName(ModItems.EXTREME_PATTERN_TERMINAL.get()), ae2Loc("item/display_base"))
+        getBuilder(itemName(ModItems.EXTREME_PATTERN_TERMINAL.get()))
+                .parent(new ModelFile.UncheckedModelFile(ae2Loc("item/display_base")))
                 .texture("sides", termSides)
                 .texture("back", termBack)
                 .texture("front_base", termFront)
@@ -73,7 +76,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     }
 
     private static String itemName(Item item) {
-        return Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(item)).getPath();
+        return Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)).getPath();
     }
 
     private static ResourceLocation ae2Loc(String path) {
