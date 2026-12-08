@@ -23,7 +23,7 @@ eclipse
 run
 run-data
 runData
-src/generated/resources/.cache
+src/generated
 src/main/resources/META-INF
 src/main/resources/pack.mcmeta
 logs
