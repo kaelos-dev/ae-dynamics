@@ -6,7 +6,7 @@ import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class ExtremePatternTransferPacket implements CustomPacketPayload {
     public static final Type<ExtremePatternTransferPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "extreme_pattern_transfer"));
+            new Type<>(Identifier.fromNamespaceAndPath(AED.MOD_ID, "extreme_pattern_transfer"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ExtremePatternTransferPacket> STREAM_CODEC =
             StreamCodec.of(ExtremePatternTransferPacket::encode, ExtremePatternTransferPacket::decode);

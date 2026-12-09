@@ -2,11 +2,9 @@ package net.kaelos.aedynamics.definitions;
 
 import appeng.api.parts.IPart;
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.PartModels;
 import appeng.api.stacks.AEKeyType;
 import appeng.items.materials.StorageComponentItem;
 import appeng.items.parts.PartItem;
-import appeng.items.parts.PartModelsHelper;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.entity.part.provider.AdvancedPatternProviderPart;
 import net.kaelos.aedynamics.entity.part.terminal.ExtremePatternTerminalPart;
@@ -127,19 +125,13 @@ public class ModItems {
     private static <T extends IPart> DeferredItem<PartItem<T>> registerPart(
             String name, Class<T> partClass, Function<IPartItem<T>, T> factory
     ) {
-        return registerItem(name, properties -> {
-            PartModels.registerModels(PartModelsHelper.createModels(partClass));
-            return new PartItem<>(properties, partClass, factory);
-        });
+        return registerItem(name, properties -> new PartItem<>(properties, partClass, factory));
     }
 
     private static <T extends IPart> DeferredItem<PartItem<T>> registerPart(
             String name, Class<T> partClass, Function<IPartItem<T>, T> factory, ItemGroup group
     ) {
-        return registerItem(name, properties -> {
-            PartModels.registerModels(PartModelsHelper.createModels(partClass));
-            return new PartItem<>(properties, partClass, factory);
-        }, group);
+        return registerItem(name, properties -> new PartItem<>(properties, partClass, factory), group);
     }
 
     // ==================== Register ====================
@@ -150,7 +142,7 @@ public class ModItems {
     }
 
     private static <T extends Item> DeferredItem<T> registerItem(String name, Function<Item.Properties, T> item) {
-        return ITEMS.register(name, () -> item.apply(new Item.Properties()));
+        return ITEMS.registerItem(name, item);
     }
 
     private static <T extends Item> DeferredItem<T> registerItem(String name, Function<Item.Properties, T> item, ItemGroup group) {

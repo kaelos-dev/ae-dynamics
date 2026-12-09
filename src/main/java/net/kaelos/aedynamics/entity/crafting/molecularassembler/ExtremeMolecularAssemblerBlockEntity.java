@@ -33,16 +33,16 @@ import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Containers;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -457,11 +457,11 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkedInvBlockEnt
     }
 
     @Override
-    public void saveAdditional(CompoundTag data, HolderLookup.Provider registries) {
-        super.saveAdditional(data, registries);
+    public void saveAdditional(ValueOutput data) {
+        super.saveAdditional(data);
 
         if (!this.myPattern.isEmpty()) {
-            data.put("myPlan", this.myPattern.save(registries));
+            data.store("myPlan", ItemStack.CODEC, this.myPattern);
             if (this.pushDirection != null) {
                 data.putInt("pushDirection", this.pushDirection.ordinal());
             }
@@ -470,29 +470,29 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkedInvBlockEnt
         }
 
         data.putDouble("progress", this.progress);
-        this.upgrades.writeToNBT(data, "upgrades", registries);
+        this.upgrades.writeToNBT(data, "upgrades");
     }
 
     @Override
-    public void loadTag(CompoundTag data, HolderLookup.Provider registries) {
-        super.loadTag(data, registries);
+    public void loadTag(ValueInput data) {
+        super.loadTag(data);
 
-        if (data.contains("myPlan")) {
-            this.myPattern = ItemStack.parseOptional(registries, data.getCompound("myPlan"));
-            if (data.contains("pushDirection")) {
-                int dirIdx = data.getInt("pushDirection");
-                if (dirIdx >= 0 && dirIdx < Direction.values().length) {
-                    this.pushDirection = Direction.values()[dirIdx];
-                }
+        var loadedPlan = data.read("myPlan", ItemStack.CODEC);
+        if (loadedPlan.isPresent()) {
+            this.myPattern = loadedPlan.get();
+            int dirIdx = data.getIntOr("pushDirection", -1);
+            if (dirIdx >= 0 && dirIdx < Direction.values().length) {
+                this.pushDirection = Direction.values()[dirIdx];
             }
 
-            this.pendingBatchCount = data.contains("batchCount") ? Math.max(1, data.getInt("batchCount")) : 1;
+            this.pendingBatchCount = Math.max(1, data.getIntOr("batchCount", 1));
         } else {
+            this.myPattern = ItemStack.EMPTY;
             this.pendingBatchCount = 0;
         }
 
-        this.progress = data.getDouble("progress");
-        this.upgrades.readFromNBT(data, "upgrades", registries);
+        this.progress = data.getDoubleOr("progress", 0.0);
+        this.upgrades.readFromNBT(data, "upgrades");
     }
 
     @Override
@@ -559,7 +559,7 @@ public class ExtremeMolecularAssemblerBlockEntity extends AENetworkedInvBlockEnt
     }
 
     @Override
-    public @Nullable InternalInventory getSubInventory(ResourceLocation id) {
+    public @Nullable InternalInventory getSubInventory(Identifier id) {
         if (id.equals(ISegmentedInventory.UPGRADES)) {
             return this.upgrades;
         }

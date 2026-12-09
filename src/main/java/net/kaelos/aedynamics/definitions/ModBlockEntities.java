@@ -87,7 +87,7 @@ public class ModBlockEntities {
             BlockEntityType.BlockEntitySupplier<T> supplier = (blockPos, blockState) ->
                     factory.create(typeHolder.get(), blockPos, blockState);
 
-            BlockEntityType<T> type = BlockEntityType.Builder.of(supplier, blocks).build(null);
+            BlockEntityType<T> type = new BlockEntityType<>(supplier, blocks);
             typeHolder.set(type);
 
             AEBaseBlockEntity.registerBlockEntityItem(type, blocks[0].asItem());

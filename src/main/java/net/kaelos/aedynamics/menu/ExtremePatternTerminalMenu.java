@@ -5,6 +5,7 @@ import appeng.api.stacks.AEItemKey;
 import appeng.core.definitions.AEItems;
 import appeng.menu.AEBaseMenu;
 import appeng.menu.SlotSemantics;
+import appeng.menu.guisync.ClientActionKey;
 import appeng.menu.implementations.MenuTypeBuilder;
 import appeng.menu.slot.AppEngSlot;
 import appeng.menu.slot.FakeSlot;
@@ -15,8 +16,9 @@ import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
 import net.kaelos.aedynamics.crafting.pattern.ExtremePatternDetails;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.kaelos.aedynamics.entity.part.terminal.ExtremePatternTerminalPart;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -29,10 +31,10 @@ import java.util.Optional;
 public class ExtremePatternTerminalMenu extends AEBaseMenu {
     public static final MenuType<ExtremePatternTerminalMenu> TYPE = MenuTypeBuilder
             .create(ExtremePatternTerminalMenu::new, ExtremePatternTerminalPart.class)
-            .buildUnregistered(ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "extreme_pattern_terminal"));
+            .buildUnregistered(Identifier.fromNamespaceAndPath(AED.MOD_ID, "extreme_pattern_terminal"));
 
-    private static final String ACTION_ENCODE = "encode";
-    private static final String ACTION_CLEAR = "clear";
+    private static final ClientActionKey<Void> ACTION_ENCODE = new ClientActionKey<>("encode");
+    private static final ClientActionKey<Void> ACTION_CLEAR = new ClientActionKey<>("clear");
 
     private final ExtremePatternTerminalPart host;
     private final AppEngInternalInventory previewInv = new AppEngInternalInventory(new InternalInventoryHost() {
@@ -61,20 +63,16 @@ public class ExtremePatternTerminalMenu extends AEBaseMenu {
             }, SlotSemantics.CRAFTING_GRID);
         }
 
-        this.addSlot(new FakeSlot(this.previewInv, 0) {
+        this.addSlot(new AppEngSlot(this.previewInv, 0) {
             @Override
-            public boolean canSetFilterTo(ItemStack stack) {
+            public boolean mayPlace(ItemStack stack) {
                 return false;
             }
 
             @Override
-            public void setFilterTo(ItemStack stack) {}
-
-            @Override
-            public void increase(ItemStack stack) {}
-
-            @Override
-            public void decrease(ItemStack stack) {}
+            public boolean mayPickup(Player player) {
+                return false;
+            }
         }, SlotSemantics.CRAFTING_RESULT);
 
         var patternInv = host.getPatternInv();
@@ -102,6 +100,10 @@ public class ExtremePatternTerminalMenu extends AEBaseMenu {
     }
 
     private void updatePreview() {
+        if (isClientSide()) {
+            return;
+        }
+
         var level = getPlayer().level();
         var gridContainer = ExtremeRecipeHelper.createGridContainer();
         var match = findCurrentRecipe(gridContainer);
@@ -151,7 +153,7 @@ public class ExtremePatternTerminalMenu extends AEBaseMenu {
             inputs[i] = grid.getStackInSlot(i);
         }
 
-        ItemStack encoded = ModItems.EXTREME_PATTERN.get().encode(match.get().id(), inputs, output, level.registryAccess());
+        ItemStack encoded = ModItems.EXTREME_PATTERN.get().encode(match.get().id().identifier(), inputs, output, level.registryAccess());
         if (canConsumeBlank) {
             patternInv.extractItem(0, 1, false);
         }

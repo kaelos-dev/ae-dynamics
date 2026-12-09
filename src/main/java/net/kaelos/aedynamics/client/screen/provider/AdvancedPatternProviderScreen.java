@@ -4,7 +4,7 @@ import appeng.api.config.LockCraftingMode;
 import appeng.api.config.Settings;
 import appeng.api.config.YesNo;
 import appeng.client.gui.AEBaseScreen;
-import appeng.client.gui.Icon;
+import appeng.util.Icon;
 import appeng.client.gui.style.ScreenStyle;
 import appeng.client.gui.widgets.ServerSettingToggleButton;
 import appeng.client.gui.widgets.SettingToggleButton;
@@ -13,13 +13,12 @@ import appeng.client.gui.widgets.UpgradesPanel;
 import appeng.core.localization.GuiText;
 import appeng.core.network.serverbound.ConfigButtonPacket;
 import appeng.menu.SlotSemantics;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.kaelos.aedynamics.menu.provider.AdvancedPatternProviderMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class AdvancedPatternProviderScreen<C extends AdvancedPatternProviderMenu> extends AEBaseScreen<C> {
     private static final int LOCKED_SLOT_OVERLAY_COLOR = 0x99181A1F;
@@ -56,10 +55,9 @@ public class AdvancedPatternProviderScreen<C extends AdvancedPatternProviderMenu
     }
 
     @Override
-    public void drawBG(GuiGraphics guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBG(GuiGraphicsExtractor guiGraphics, int offsetX, int offsetY, int mouseX, int mouseY, float partialTicks) {
         super.drawBG(guiGraphics, offsetX, offsetY, mouseX, mouseY, partialTicks);
 
-        RenderSystem.enableBlend();
         for (Slot slot : this.menu.getSlots(SlotSemantics.ENCODED_PATTERN)) {
             if (!slot.isActive()) {
                 guiGraphics.fill(
@@ -71,7 +69,6 @@ public class AdvancedPatternProviderScreen<C extends AdvancedPatternProviderMenu
                 );
             }
         }
-        RenderSystem.disableBlend();
     }
 
     @Override
@@ -84,6 +81,6 @@ public class AdvancedPatternProviderScreen<C extends AdvancedPatternProviderMenu
 
     private void selectNextPatternProviderMode() {
         boolean backwards = isHandlingRightClick();
-        PacketDistributor.sendToServer(new ConfigButtonPacket(Settings.PATTERN_ACCESS_TERMINAL, backwards));
+        ClientPacketDistributor.sendToServer(new ConfigButtonPacket(Settings.PATTERN_ACCESS_TERMINAL, backwards));
     }
 }

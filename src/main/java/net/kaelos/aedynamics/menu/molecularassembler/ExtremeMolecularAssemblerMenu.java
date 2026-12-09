@@ -9,14 +9,14 @@ import appeng.menu.slot.OutputSlot;
 import appeng.menu.slot.RestrictedInputSlot;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.entity.crafting.molecularassembler.ExtremeMolecularAssemblerBlockEntity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 
 public class ExtremeMolecularAssemblerMenu extends AEBaseMenu implements IProgressProvider {
     public static final MenuType<ExtremeMolecularAssemblerMenu> TYPE = MenuTypeBuilder
             .create(ExtremeMolecularAssemblerMenu::new, ExtremeMolecularAssemblerBlockEntity.class)
-            .buildUnregistered(ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "extreme_molecular_assembler"));
+            .buildUnregistered(Identifier.fromNamespaceAndPath(AED.MOD_ID, "extreme_molecular_assembler"));
 
     private final ExtremeMolecularAssemblerBlockEntity assembler;
 

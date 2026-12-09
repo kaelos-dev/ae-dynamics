@@ -15,12 +15,12 @@ import net.kaelos.aedynamics.config.ModConfig;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -200,15 +200,15 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkedInvB
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void onSaveAdditional(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
+    private void onSaveAdditional(ValueOutput data, CallbackInfo ci) {
         if (this.aedynamics$batchCount > 1) {
             data.putInt(NBT_BATCH_COUNT, this.aedynamics$batchCount);
         }
     }
 
     @Inject(method = "loadTag", at = @At("TAIL"))
-    private void onLoadTag(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
-        this.aedynamics$batchCount = data.contains(NBT_BATCH_COUNT) ? Math.max(0, data.getInt(NBT_BATCH_COUNT)) : 0;
+    private void onLoadTag(ValueInput data, CallbackInfo ci) {
+        this.aedynamics$batchCount = Math.max(0, data.getIntOr(NBT_BATCH_COUNT, 0));
     }
 
     @Inject(method = "addAdditionalDrops", at = @At("TAIL"))
@@ -259,7 +259,7 @@ public abstract class MolecularAssemblerBlockEntityMixin extends AENetworkedInvB
                 return false;
             }
 
-            if (!current.isEmpty() && (incoming.hasCraftingRemainingItem()
+            if (!current.isEmpty() && (incoming.getItem().getCraftingRemainder() != null
                     || !ItemStack.isSameItemSameComponents(current, incoming)
                     || current.getCount() != incoming.getCount())) {
                 return false;

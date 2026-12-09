@@ -6,8 +6,6 @@ import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.molecularassembler.ExtremeMolecularAssemblerBlock;
 import net.kaelos.aedynamics.block.provider.AdvancedPatternProviderBlock;
 import net.kaelos.aedynamics.block.unit.AdvancedCraftingUnitType;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -26,7 +24,7 @@ public class ModBlocks {
     public static final DeferredBlock<CraftingUnitBlock> ADVANCED_CRAFTING_UNIT =
             registerCraftingUnit("advanced_crafting_unit", AdvancedCraftingUnitType.UNIT);
     public static final DeferredBlock<CraftingMonitorBlock> ADVANCED_CRAFTING_MONITOR =
-            registerBlock("advanced_crafting_monitor", prop -> new CraftingMonitorBlock(AdvancedCraftingUnitType.MONITOR));
+            registerBlock("advanced_crafting_monitor", prop -> new CraftingMonitorBlock(prop, AdvancedCraftingUnitType.MONITOR));
 
     // ==================== Crafting Accelerators ====================
     public static final DeferredBlock<CraftingUnitBlock> CRAFTING_ACCELERATOR_9X =
@@ -50,15 +48,15 @@ public class ModBlocks {
 
     // ==================== Pattern Provider ====================
     public static final DeferredBlock<AdvancedPatternProviderBlock> ADVANCED_PATTERN_PROVIDER =
-            registerBlock("advanced_pattern_provider", prop -> new AdvancedPatternProviderBlock());
+            registerBlock("advanced_pattern_provider", AdvancedPatternProviderBlock::new);
 
     // ==================== Extreme ====================
     public static final DeferredBlock<ExtremeMolecularAssemblerBlock> EXTREME_MOLECULAR_ASSEMBLER =
-            registerBlock("extreme_molecular_assembler", prop -> new ExtremeMolecularAssemblerBlock());
+            registerBlock("extreme_molecular_assembler", ExtremeMolecularAssemblerBlock::new);
 
     // ==================== Hooks ====================
     public static DeferredBlock<CraftingUnitBlock> registerCraftingUnit(String name, AdvancedCraftingUnitType type) {
-        return registerBlock(name, prop -> new CraftingUnitBlock(type));
+        return registerBlock(name, prop -> new CraftingUnitBlock(prop, type));
     }
 
     // ==================== Register ====================
@@ -76,7 +74,7 @@ public class ModBlocks {
     }
 
     private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block) {
-        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        ModItems.ITEMS.registerSimpleBlockItem(name, block);
     }
 
     public static void register(IEventBus eventBus) {

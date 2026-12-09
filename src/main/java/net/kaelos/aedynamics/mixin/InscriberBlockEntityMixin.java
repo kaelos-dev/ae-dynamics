@@ -76,8 +76,8 @@ public abstract class InscriberBlockEntityMixin extends AENetworkedPoweredBlockE
                     int batchSize = aedynamics$calculateBatchSize(out, maxBatchSize);
 
                     if (batchSize > 0) {
-                        ItemStack outputStack = out.getResultItem().copy();
-                        outputStack.setCount(batchSize * out.getResultItem().getCount());
+                        ItemStack outputStack = out.result().create();
+                        outputStack.setCount(batchSize * outputStack.getCount());
 
                         if (this.sideItemHandler.insertItem(1, outputStack, false).isEmpty()) {
                             this.processingTime = 0;
@@ -157,8 +157,8 @@ public abstract class InscriberBlockEntityMixin extends AENetworkedPoweredBlockE
                     int batchSize = aedynamics$calculateBatchSize(out, maxBatchSize);
 
                     if (batchSize > 0) {
-                        ItemStack testOutput = out.getResultItem().copy();
-                        testOutput.setCount(batchSize * out.getResultItem().getCount());
+                        ItemStack testOutput = out.result().create();
+                        testOutput.setCount(batchSize * testOutput.getCount());
 
                         if (this.sideItemHandler.insertItem(1, testOutput, true).isEmpty()) {
                             this.setSmash(true);
@@ -183,7 +183,7 @@ public abstract class InscriberBlockEntityMixin extends AENetworkedPoweredBlockE
 
     @Unique
     private int aedynamics$calculateBatchSize(InscriberRecipe recipe, int maxBatchSize) {
-        ItemStack resultTemplate = recipe.getResultItem();
+        ItemStack resultTemplate = recipe.result().create();
         int perCraft = resultTemplate.getCount();
         if (resultTemplate.isEmpty() || perCraft <= 0) {
             return 0;

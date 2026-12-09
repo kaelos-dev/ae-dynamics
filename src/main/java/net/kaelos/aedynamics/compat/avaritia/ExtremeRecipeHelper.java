@@ -2,13 +2,17 @@ package net.kaelos.aedynamics.compat.avaritia;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -76,7 +80,7 @@ public final class ExtremeRecipeHelper {
         for (int tier : AVARITIA_TIERS) {
             CraftingInput input = createCraftingInput(grid, tier);
             if (recipe.matches(input, level)) {
-                return recipe.assemble(input, level.registryAccess());
+                return recipe.assemble(input);
             }
 
             if (tierInputOfMethod == null) {
@@ -88,10 +92,13 @@ public final class ExtremeRecipeHelper {
     }
 
     public static NonNullList<ItemStack> getRemainingItems(Recipe<CraftingInput> recipe, CraftingContainer grid) {
-        return recipe.getRemainingItems(createCraftingInput(grid, 4));
+        if (recipe instanceof CraftingRecipe craftingRecipe) {
+            return craftingRecipe.getRemainingItems(createCraftingInput(grid, 4));
+        }
+        return NonNullList.withSize(grid.getContainerSize(), ItemStack.EMPTY);
     }
 
-    private static boolean isExtremeTableRecipeType(@Nullable ResourceLocation id) {
+    private static boolean isExtremeTableRecipeType(@Nullable Identifier id) {
         return id != null
                 && AVARITIA_MOD_ID.equals(id.getNamespace())
                 && ("crafting_table_recipe".equals(id.getPath()) || id.getPath().contains("extreme_craft"));
@@ -101,7 +108,7 @@ public final class ExtremeRecipeHelper {
     public static List<RecipeType<Recipe<CraftingInput>>> getExtremeRecipeTypes() {
         List<RecipeType<Recipe<CraftingInput>>> types = new ArrayList<>();
         for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) {
-            ResourceLocation id = entry.getKey().location();
+            Identifier id = entry.getKey().identifier();
             if (isExtremeTableRecipeType(id)) {
                 types.add((RecipeType<Recipe<CraftingInput>>) entry.getValue());
             }
@@ -110,11 +117,11 @@ public final class ExtremeRecipeHelper {
     }
 
     public static Optional<RecipeHolder<Recipe<CraftingInput>>> findRecipe(@Nullable Level level, CraftingContainer grid) {
-        if (level == null) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return Optional.empty();
         }
 
-        var recipeManager = level.getRecipeManager();
+        var recipeManager = serverLevel.recipeAccess();
         var types = getExtremeRecipeTypes();
         if (types.isEmpty()) {
             return Optional.empty();
@@ -123,7 +130,7 @@ public final class ExtremeRecipeHelper {
         for (int tier : AVARITIA_TIERS) {
             CraftingInput input = createCraftingInput(grid, tier);
             for (var type : types) {
-                var match = recipeManager.getRecipeFor(type, input, level);
+                var match = recipeManager.getRecipeFor(type, input, serverLevel);
                 if (match.isPresent()) {
                     return match;
                 }
@@ -138,12 +145,13 @@ public final class ExtremeRecipeHelper {
     }
 
     @SuppressWarnings("unchecked")
-    public static Optional<Recipe<CraftingInput>> findRecipeById(@Nullable Level level, @Nullable ResourceLocation recipeId) {
-        if (level == null || recipeId == null) {
+    public static Optional<Recipe<CraftingInput>> findRecipeById(@Nullable Level level, @Nullable Identifier recipeId) {
+        if (!(level instanceof ServerLevel serverLevel) || recipeId == null) {
             return Optional.empty();
         }
 
-        return level.getRecipeManager().byKey(recipeId)
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
+        return serverLevel.recipeAccess().byKey(key)
                 .map(RecipeHolder::value)
                 .filter(recipe -> isExtremeTableRecipeType(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType())))
                 .map(recipe -> (Recipe<CraftingInput>) recipe);

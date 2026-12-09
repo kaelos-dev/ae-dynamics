@@ -62,7 +62,7 @@ public class AED {
                 (be, side) -> be
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 ModBlockEntities.EXTREME_MOLECULAR_ASSEMBLER_BE.get(),
                 (be, side) -> be.getExposedItemHandler(side)
         );

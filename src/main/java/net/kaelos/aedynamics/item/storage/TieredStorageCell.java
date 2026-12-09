@@ -10,23 +10,22 @@ import appeng.core.localization.GuiText;
 import appeng.core.localization.PlayerMessages;
 import appeng.core.localization.Tooltips;
 import appeng.me.cells.BasicCellInventory;
-import appeng.recipes.game.StorageCellDisassemblyRecipe;
 import appeng.util.InteractionUtil;
 import net.kaelos.aedynamics.AED;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class TieredStorageCell extends Item implements IBasicCellItem {
     protected final ItemLike coreItem;
@@ -88,12 +87,12 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (this.disassembleDrive(stack, level, player)) {
-            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     private boolean disassembleDrive(ItemStack stack, Level level, Player player) {
@@ -106,17 +105,17 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
         }
 
         var playerInventory = player.getInventory();
-        if (playerInventory.getSelected() != stack) {
+        if (playerInventory.getSelectedItem() != stack) {
             return false;
         }
 
         var inv = StorageCells.getCellInventory(stack, null);
         if (inv != null && !inv.getAvailableStacks().isEmpty()) {
-            player.displayClientMessage(PlayerMessages.OnlyEmptyCellsCanBeDisassembled.text(), true);
+            player.sendOverlayMessage(PlayerMessages.OnlyEmptyCellsCanBeDisassembled.text());
             return false;
         }
 
-        playerInventory.setItem(playerInventory.selected, ItemStack.EMPTY);
+        playerInventory.setSelectedItem(ItemStack.EMPTY);
 
         // Drop core and housing
         playerInventory.placeItemBackInInventory(new ItemStack(this.coreItem));
@@ -131,7 +130,7 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
     @Override
     public @NotNull InteractionResult onItemUseFirst(@NotNull ItemStack stack, @NotNull UseOnContext context) {
         return this.disassembleDrive(stack, context.getLevel(), context.getPlayer())
-                ? InteractionResult.sidedSuccess(context.getLevel().isClientSide())
+                ? InteractionResult.SUCCESS
                 : InteractionResult.PASS;
     }
 
@@ -148,8 +147,8 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
 
         long totalUsedBytes = 0;
         long storedTypes = 0;
@@ -160,7 +159,7 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
             storedTypes = basicInv.getStoredItemTypes();
         }
 
-        tooltip.add(Tooltips.bytesUsed(totalUsedBytes, this.totalBytes));
+        tooltip.accept(Tooltips.bytesUsed(totalUsedBytes, this.totalBytes));
 
         boolean isUnlimited = this.totalTypes == Integer.MAX_VALUE;
         double ratio = isUnlimited ? 0.0 : (double) storedTypes / this.totalTypes;
@@ -178,6 +177,6 @@ public class TieredStorageCell extends Item implements IBasicCellItem {
                 Tooltips.of(" "),
                 Tooltips.of(GuiText.Types)
         );
-        tooltip.add(typesTooltip);
+        tooltip.accept(typesTooltip);
     }
 }

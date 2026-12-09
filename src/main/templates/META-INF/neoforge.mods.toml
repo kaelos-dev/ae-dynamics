@@ -27,7 +27,7 @@ High-tier storage cells, multi-thread crafting co-processors, expansion cards, a
 [[dependencies.${mod_id}]]
     modId="ae2"
     type="required"
-    versionRange="[19.2,)"
+    versionRange="[26.1,)"
     ordering="AFTER"
     side="BOTH"
 

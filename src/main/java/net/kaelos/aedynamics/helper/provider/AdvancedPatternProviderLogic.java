@@ -11,12 +11,12 @@ import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.filter.IAEItemFilter;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.List;
 
@@ -94,17 +94,15 @@ public class AdvancedPatternProviderLogic extends PatternProviderLogic {
     }
 
     @Override
-    public void writeToNBT(CompoundTag data, HolderLookup.Provider registries) {
-        super.writeToNBT(data, registries);
-        this.upgrades.writeToNBT(data, NBT_UPGRADES, registries);
+    public void writeToNBT(ValueOutput data) {
+        super.writeToNBT(data);
+        this.upgrades.writeToNBT(data, NBT_UPGRADES);
     }
 
     @Override
-    public void readFromNBT(CompoundTag data, HolderLookup.Provider registries) {
-        super.readFromNBT(data, registries);
-        if (data.contains(NBT_UPGRADES)) {
-            this.upgrades.readFromNBT(data, NBT_UPGRADES, registries);
-        }
+    public void readFromNBT(ValueInput data) {
+        super.readFromNBT(data);
+        this.upgrades.readFromNBT(data, NBT_UPGRADES);
     }
 
     @Override

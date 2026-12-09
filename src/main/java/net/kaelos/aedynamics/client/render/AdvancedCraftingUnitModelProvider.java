@@ -4,26 +4,27 @@ import appeng.client.render.crafting.AbstractCraftingUnitModelProvider;
 import appeng.client.render.crafting.LightBakedModel;
 import appeng.client.render.crafting.MonitorBakedModel;
 import appeng.client.render.crafting.UnitBakedModel;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.block.unit.AdvancedCraftingUnitType;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.MaterialBaker;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
-import java.util.*;
-import java.util.function.Function;
+import java.util.EnumMap;
+import java.util.Map;
 
-public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModelProvider<AdvancedCraftingUnitType> {
-    private static final List<Material> MATERIALS = new ArrayList<>();
-    private static final ChunkRenderTypeSet CUTOUT = ChunkRenderTypeSet.of(RenderType.cutout());
+public class AdvancedCraftingUnitModelProvider
+        extends AbstractCraftingUnitModelProvider<AdvancedCraftingUnitType>
+        implements ModelDebugName {
 
     protected static final Material RING_CORNER = texture("ring_corner");
     protected static final Material RING_SIDE_HOR = texture("ring_side_hor");
@@ -41,61 +42,45 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
         super(type);
     }
 
-    @Override
-    public List<Material> getMaterials() {
-        return Collections.unmodifiableList(MATERIALS);
-    }
-
-    public TextureAtlasSprite getLightMaterial(Function<Material, TextureAtlasSprite> textureGetter) {
+    public Material.Baked getLightMaterial(MaterialBaker baker) {
         Material material = LIGHT_MATERIALS.get(this.type);
         if (material == null) {
             throw new IllegalArgumentException("Crafting unit type " + this.type + " does not use a light texture.");
         }
-        return textureGetter.apply(material);
+        return baker.get(material, this);
     }
 
     @Override
-    public BakedModel getBakedModel(Function<Material, TextureAtlasSprite> spriteGetter) {
-        TextureAtlasSprite ringCorner = spriteGetter.apply(RING_CORNER);
-        TextureAtlasSprite ringSideHor = spriteGetter.apply(RING_SIDE_HOR);
-        TextureAtlasSprite ringSideVer = spriteGetter.apply(RING_SIDE_VER);
+    public BlockStateModel bake(MaterialBaker baker) {
+        Material.Baked ringCorner = baker.get(RING_CORNER, this);
+        Material.Baked ringSideHor = baker.get(RING_SIDE_HOR, this);
+        Material.Baked ringSideVer = baker.get(RING_SIDE_VER, this);
 
         return switch (this.type) {
-            case UNIT -> new UnitBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(UNIT_BASE)) {
-                @Override
-                public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-                    return CUTOUT;
-                }
-            };
-
+            case UNIT -> new UnitBakedModel(ringCorner, ringSideHor, ringSideVer, baker.get(UNIT_BASE, this));
             case MONITOR -> new MonitorBakedModel(
                     ringCorner, ringSideHor, ringSideVer,
-                    spriteGetter.apply(UNIT_BASE),
-                    spriteGetter.apply(MONITOR_BASE),
-                    spriteGetter.apply(MONITOR_LIGHT_DARK),
-                    spriteGetter.apply(MONITOR_LIGHT_MEDIUM),
-                    spriteGetter.apply(MONITOR_LIGHT_BRIGHT)
-            ) {
-                @Override
-                public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-                    return CUTOUT;
-                }
-            };
-
-            default -> new LightBakedModel(ringCorner, ringSideHor, ringSideVer, spriteGetter.apply(LIGHT_BASE), this.getLightMaterial(spriteGetter)) {
-                @Override
-                public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-                    return CUTOUT;
-                }
-            };
+                    baker.get(UNIT_BASE, this),
+                    baker.get(MONITOR_BASE, this),
+                    baker.get(MONITOR_LIGHT_DARK, this),
+                    baker.get(MONITOR_LIGHT_MEDIUM, this),
+                    baker.get(MONITOR_LIGHT_BRIGHT, this)
+            );
+            default -> new LightBakedModel(
+                    ringCorner, ringSideHor, ringSideVer,
+                    baker.get(LIGHT_BASE, this),
+                    getLightMaterial(baker)
+            );
         };
     }
 
-    @SuppressWarnings("deprecation")
+    @Override
+    public String debugName() {
+        return AED.MOD_ID + ":crafting_cube/" + this.type.getId();
+    }
+
     private static Material texture(String name) {
-        Material material = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
-        MATERIALS.add(material);
-        return material;
+        return new Material(Identifier.fromNamespaceAndPath(AED.MOD_ID, "block/crafting/" + name));
     }
 
     static {
@@ -103,6 +88,40 @@ public class AdvancedCraftingUnitModelProvider extends AbstractCraftingUnitModel
             if (type != AdvancedCraftingUnitType.UNIT && type != AdvancedCraftingUnitType.MONITOR) {
                 LIGHT_MATERIALS.put(type, texture(type.getId() + "_light"));
             }
+        }
+    }
+
+    public record Unbaked(AdvancedCraftingUnitType type) implements CustomUnbakedBlockStateModel {
+        public static final Identifier ID = Identifier.fromNamespaceAndPath(AED.MOD_ID, "crafting_cube");
+
+        private static final Codec<AdvancedCraftingUnitType> TYPE_CODEC = Codec.STRING.comapFlatMap(
+                id -> {
+                    for (var value : AdvancedCraftingUnitType.values()) {
+                        if (value.getId().equals(id)) {
+                            return DataResult.success(value);
+                        }
+                    }
+                    return DataResult.error(() -> "Unknown crafting unit type: " + id);
+                },
+                AdvancedCraftingUnitType::getId
+        );
+
+        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+                TYPE_CODEC.fieldOf("unit_type").forGetter(Unbaked::type)
+        ).apply(inst, Unbaked::new));
+
+        @Override
+        public BlockStateModel bake(ModelBaker baker) {
+            return new AdvancedCraftingUnitModelProvider(this.type).bake(baker.materials());
+        }
+
+        @Override
+        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        }
+
+        @Override
+        public MapCodec<Unbaked> codec() {
+            return MAP_CODEC;
         }
     }
 }

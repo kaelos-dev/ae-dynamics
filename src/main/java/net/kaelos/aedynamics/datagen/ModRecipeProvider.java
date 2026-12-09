@@ -13,12 +13,13 @@ import net.kaelos.aedynamics.definitions.ModBlocks;
 import net.kaelos.aedynamics.definitions.ModItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,12 +29,29 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    protected ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        protected @NotNull RecipeProvider createRecipeProvider(HolderLookup.@NotNull Provider registries, @NotNull RecipeOutput output) {
+            return new ModRecipeProvider(registries, output);
+        }
+
+        @Override
+        public @NotNull String getName() {
+            return "AE Dynamics Recipes";
+        }
     }
 
     @Override
-    protected void buildRecipes(@NotNull RecipeOutput consumer) {
+    protected void buildRecipes() {
+        RecipeOutput consumer = this.output;
         buildMaterialRecipes(consumer);
         buildCardRecipes(consumer);
         buildCellRecipes(consumer);
@@ -43,12 +61,12 @@ public class ModRecipeProvider extends RecipeProvider {
 
     private void buildMaterialRecipes(RecipeOutput consumer) {
         // 2x Fluix Dust + 1x Redstone + 1x Glowstone Dust -> 2x Electrite Dust
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ELECTRITE_DUST.get(), 2)
+        shapeless(RecipeCategory.MISC, ModItems.ELECTRITE_DUST.get(), 2)
                 .requires(AEItems.FLUIX_DUST, 2)
                 .requires(Items.REDSTONE)
                 .requires(Items.GLOWSTONE_DUST)
                 .unlockedBy("has_fluix_dust", has(AEItems.FLUIX_DUST))
-                .save(consumer, id("materials/electrite_dust"));
+                .save(consumer, key("materials/electrite_dust"));
 
         // 1x Electrite Dust + 1x Iron Ingot -> 1x Electrite Ingot (Inscriber)
         InscriberRecipeBuilder.inscribe(ModItems.ELECTRITE_DUST.get(), ModItems.ELECTRITE_INGOT.get(), 1)
@@ -57,12 +75,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer, id("inscriber/electrite_ingot"));
 
         // 2x Ender Dust + 2x Fluix Dust + 1x Nether Quartz -> 2x Quantum Dust
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.QUANTUM_DUST.get(), 2)
+        shapeless(RecipeCategory.MISC, ModItems.QUANTUM_DUST.get(), 2)
                 .requires(AEItems.ENDER_DUST, 2)
                 .requires(AEItems.FLUIX_DUST, 2)
                 .requires(Items.QUARTZ)
                 .unlockedBy("has_ender_dust", has(AEItems.ENDER_DUST))
-                .save(consumer, id("materials/quantum_dust"));
+                .save(consumer, key("materials/quantum_dust"));
 
         // 1x Electrite Ingot + 1x Quantum Dust + 1x Netherite Scrap -> 2x Quantum-Electrite Alloy (Inscriber)
         InscriberRecipeBuilder.inscribe(ModItems.QUANTUM_DUST.get(), ModItems.QUANTUM_ELECTRITE_ALLOY.get(), 2)
@@ -97,7 +115,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(consumer, id("inscriber/empiritic_processor"));
 
         // Central Core: 4x Quantum-Electrite Alloy + 4x Empiritic Processor + 1x Singularity
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CENTRAL_CORE.get())
+        shaped(RecipeCategory.MISC, ModItems.CENTRAL_CORE.get())
                 .pattern("APA")
                 .pattern("PSP")
                 .pattern("APA")
@@ -105,11 +123,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('P', ModItems.EMPIRITIC_PROCESSOR.get())
                 .define('S', AEItems.SINGULARITY)
                 .unlockedBy("has_empiritic_processor", has(ModItems.EMPIRITIC_PROCESSOR.get()))
-                .save(consumer, id("materials/central_core"));
+                .save(consumer, key("materials/central_core"));
     }
 
     private void buildCardRecipes(RecipeOutput consumer) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.EMPIRITIC_CARD.get())
+        shaped(RecipeCategory.MISC, ModItems.EMPIRITIC_CARD.get())
                 .pattern("EP ")
                 .pattern("EC ")
                 .pattern("   ")
@@ -117,16 +135,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('P', ModItems.EMPIRITIC_PROCESSOR.get())
                 .define('C', AEItems.ADVANCED_CARD)
                 .unlockedBy("has_empiritic_processor", has(ModItems.EMPIRITIC_PROCESSOR.get()))
-                .save(consumer, id("cards/empiritic_card"));
+                .save(consumer, key("cards/empiritic_card"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EXPANSION_CARD.get())
+        shapeless(RecipeCategory.MISC, ModItems.EXPANSION_CARD.get())
                 .requires(ModItems.EMPIRITIC_CARD.get())
                 .requires(AEItems.CAPACITY_CARD)
                 .requires(ModItems.EMPIRITIC_CRYSTAL.get(), 2)
                 .unlockedBy("has_empiritic_card", has(ModItems.EMPIRITIC_CARD.get()))
-                .save(consumer, id("cards/expansion_card"));
+                .save(consumer, key("cards/expansion_card"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MOLECULAR_STACK_CARD.get())
+        shaped(RecipeCategory.MISC, ModItems.MOLECULAR_STACK_CARD.get())
                 .pattern("ASA")
                 .pattern("ECE")
                 .pattern("ASA")
@@ -135,9 +153,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('E', ModItems.EMPIRITIC_CARD.get())
                 .define('C', ModItems.CENTRAL_CORE.get())
                 .unlockedBy("has_central_core", has(ModItems.CENTRAL_CORE.get()))
-                .save(consumer, id("cards/molecular_stack_card"));
+                .save(consumer, key("cards/molecular_stack_card"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.QUANTUM_SPEED_CARD.get())
+        shaped(RecipeCategory.MISC, ModItems.QUANTUM_SPEED_CARD.get())
                 .pattern("SPS")
                 .pattern("ECE")
                 .pattern("SPS")
@@ -146,12 +164,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('E', ModItems.EMPIRITIC_CARD.get())
                 .define('C', ModItems.CENTRAL_CORE.get())
                 .unlockedBy("has_central_core", has(ModItems.CENTRAL_CORE.get()))
-                .save(consumer, id("cards/quantum_speed_card"));
+                .save(consumer, key("cards/quantum_speed_card"));
     }
 
     private void buildCellRecipes(RecipeOutput consumer) {
         // Cell Housings
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ADVANCED_ITEM_CELL_HOUSING.get())
+        shaped(RecipeCategory.MISC, ModItems.ADVANCED_ITEM_CELL_HOUSING.get())
                 .pattern("GQG")
                 .pattern("Q Q")
                 .pattern("EEE")
@@ -159,9 +177,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('Q', ModItems.QUANTUM_DUST.get())
                 .define('E', ModItems.ELECTRITE_INGOT.get())
                 .unlockedBy("has_electrite_ingot", has(ModItems.ELECTRITE_INGOT.get()))
-                .save(consumer, id("cells/advanced_item_cell_housing"));
+                .save(consumer, key("cells/advanced_item_cell_housing"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ADVANCED_FLUID_CELL_HOUSING.get())
+        shaped(RecipeCategory.MISC, ModItems.ADVANCED_FLUID_CELL_HOUSING.get())
                 .pattern("GQG")
                 .pattern("C C")
                 .pattern("ECE")
@@ -170,7 +188,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', Items.COPPER_INGOT)
                 .define('E', ModItems.ELECTRITE_INGOT.get())
                 .unlockedBy("has_electrite_ingot", has(ModItems.ELECTRITE_INGOT.get()))
-                .save(consumer, id("cells/advanced_fluid_cell_housing"));
+                .save(consumer, key("cells/advanced_fluid_cell_housing"));
 
         // Item Storage Components
         cellComponent(consumer, "cells/cell_component_1m", ModItems.CELL_COMPONENT_1M.get(),
@@ -211,7 +229,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private void buildCraftingUnitRecipes(RecipeOutput consumer) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_CRAFTING_UNIT.get())
+        shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .pattern("EPE")
                 .pattern("CUC")
                 .pattern("EPE")
@@ -220,13 +238,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', AEParts.GLASS_CABLE.item(AEColor.TRANSPARENT))
                 .define('U', AEBlocks.CRAFTING_UNIT)
                 .unlockedBy("has_empiritic_processor", has(ModItems.EMPIRITIC_PROCESSOR.get()))
-                .save(consumer, id("crafting/advanced_crafting_unit"));
+                .save(consumer, key("crafting/advanced_crafting_unit"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.ADVANCED_CRAFTING_MONITOR.get())
+        shapeless(RecipeCategory.MISC, ModBlocks.ADVANCED_CRAFTING_MONITOR.get())
                 .requires(ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .requires(AEParts.STORAGE_MONITOR)
                 .unlockedBy("has_advanced_crafting_unit", has(ModBlocks.ADVANCED_CRAFTING_UNIT.get()))
-                .save(consumer, id("crafting/advanced_crafting_monitor"));
+                .save(consumer, key("crafting/advanced_crafting_monitor"));
 
         // Crafting Storages 1M..256M
         craftingStorage(consumer, "crafting/crafting_storage_1m", ModBlocks.CRAFTING_STORAGE_1M.get(), ModItems.CELL_COMPONENT_1M.get());
@@ -236,7 +254,7 @@ public class ModRecipeProvider extends RecipeProvider {
         craftingStorage(consumer, "crafting/crafting_storage_256m", ModBlocks.CRAFTING_STORAGE_256M.get(), ModItems.CELL_COMPONENT_256M.get());
 
         // Crafting Accelerators 9x / 81x / 729x
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_9X.get())
+        shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_9X.get())
                 .pattern("APA")
                 .pattern("AUA")
                 .pattern(" P ")
@@ -244,9 +262,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('P', ModItems.EMPIRITIC_PROCESSOR.get())
                 .define('U', ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .unlockedBy("has_advanced_crafting_unit", has(ModBlocks.ADVANCED_CRAFTING_UNIT.get()))
-                .save(consumer, id("crafting/crafting_accelerator_9x"));
+                .save(consumer, key("crafting/crafting_accelerator_9x"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_81X.get())
+        shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_81X.get())
                 .pattern("ALA")
                 .pattern("AUA")
                 .pattern(" L ")
@@ -254,9 +272,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('L', ModItems.QUANTUM_ELECTRITE_ALLOY.get())
                 .define('U', ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .unlockedBy("has_accelerator_9x", has(ModBlocks.CRAFTING_ACCELERATOR_9X.get()))
-                .save(consumer, id("crafting/crafting_accelerator_81x"));
+                .save(consumer, key("crafting/crafting_accelerator_81x"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_729X.get())
+        shaped(RecipeCategory.MISC, ModBlocks.CRAFTING_ACCELERATOR_729X.get())
                 .pattern("ACA")
                 .pattern("AUA")
                 .pattern(" L ")
@@ -265,12 +283,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('L', ModItems.QUANTUM_ELECTRITE_ALLOY.get())
                 .define('U', ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .unlockedBy("has_accelerator_81x", has(ModBlocks.CRAFTING_ACCELERATOR_81X.get()))
-                .save(consumer, id("crafting/crafting_accelerator_729x"));
+                .save(consumer, key("crafting/crafting_accelerator_729x"));
     }
 
     private void buildMachineRecipes(RecipeOutput consumer) {
         // Advanced Pattern Provider (block + part conversion)
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
+        shaped(RecipeCategory.MISC, ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
                 .pattern("EPE")
                 .pattern("FMA")
                 .pattern("EPE")
@@ -280,20 +298,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('M', AEBlocks.PATTERN_PROVIDER)
                 .define('A', AEItems.ANNIHILATION_CORE)
                 .unlockedBy("has_empiritic_processor", has(ModItems.EMPIRITIC_PROCESSOR.get()))
-                .save(consumer, id("machines/advanced_pattern_provider"));
+                .save(consumer, key("machines/advanced_pattern_provider"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ADVANCED_PATTERN_PROVIDER.get())
+        shapeless(RecipeCategory.MISC, ModItems.ADVANCED_PATTERN_PROVIDER.get())
                 .requires(ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
                 .unlockedBy("has_advanced_pattern_provider", has(ModBlocks.ADVANCED_PATTERN_PROVIDER.get()))
-                .save(consumer, id("machines/advanced_pattern_provider_to_part"));
+                .save(consumer, key("machines/advanced_pattern_provider_to_part"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
+        shapeless(RecipeCategory.MISC, ModBlocks.ADVANCED_PATTERN_PROVIDER.get())
                 .requires(ModItems.ADVANCED_PATTERN_PROVIDER.get())
                 .unlockedBy("has_advanced_pattern_provider_part", has(ModItems.ADVANCED_PATTERN_PROVIDER.get()))
-                .save(consumer, id("machines/advanced_pattern_provider_to_block"));
+                .save(consumer, key("machines/advanced_pattern_provider_to_block"));
 
         // Extreme Pattern Encoding Terminal
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.EXTREME_PATTERN_TERMINAL.get())
+        shaped(RecipeCategory.MISC, ModItems.EXTREME_PATTERN_TERMINAL.get())
                 .pattern("APA")
                 .pattern("CTC")
                 .pattern("APA")
@@ -302,10 +320,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', ModItems.CENTRAL_CORE.get())
                 .define('T', AEParts.PATTERN_ENCODING_TERMINAL)
                 .unlockedBy("has_central_core", has(ModItems.CENTRAL_CORE.get()))
-                .save(consumer, id("machines/extreme_pattern_terminal"));
+                .save(consumer, key("machines/extreme_pattern_terminal"));
 
         // Extreme Molecular Assembler
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get())
+        shaped(RecipeCategory.MISC, ModBlocks.EXTREME_MOLECULAR_ASSEMBLER.get())
                 .pattern("MAM")
                 .pattern("ACA")
                 .pattern("MAM")
@@ -313,7 +331,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('A', ModItems.QUANTUM_ELECTRITE_ALLOY.get())
                 .define('C', ModItems.CENTRAL_CORE.get())
                 .unlockedBy("has_central_core", has(ModItems.CENTRAL_CORE.get()))
-                .save(consumer, id("machines/extreme_molecular_assembler"));
+                .save(consumer, key("machines/extreme_molecular_assembler"));
     }
 
     private void cellComponent(
@@ -324,7 +342,7 @@ public class ModRecipeProvider extends RecipeProvider {
             ItemLike dustOrAlloy,
             ItemLike processorOrCore
     ) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+        shaped(RecipeCategory.MISC, result)
                 .pattern("DPD")
                 .pattern("TGT")
                 .pattern("DTD")
@@ -333,7 +351,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('T', previousTier)
                 .define('G', AEBlocks.QUARTZ_GLASS)
                 .unlockedBy("has_prev_component", has(previousTier))
-                .save(consumer, id(path));
+                .save(consumer, key(path));
     }
 
     private void storageCell(
@@ -343,11 +361,11 @@ public class ModRecipeProvider extends RecipeProvider {
             ItemLike housing,
             ItemLike component
     ) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, cell)
+        shapeless(RecipeCategory.MISC, cell)
                 .requires(housing)
                 .requires(component)
                 .unlockedBy("has_component", has(component))
-                .save(consumer, id(path));
+                .save(consumer, key(path));
     }
 
     private void craftingStorage(
@@ -356,14 +374,18 @@ public class ModRecipeProvider extends RecipeProvider {
             ItemLike result,
             ItemLike component
     ) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result)
+        shapeless(RecipeCategory.MISC, result)
                 .requires(ModBlocks.ADVANCED_CRAFTING_UNIT.get())
                 .requires(component)
                 .unlockedBy("has_component", has(component))
-                .save(consumer, id(path));
+                .save(consumer, key(path));
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, path);
+    private static ResourceKey<Recipe<?>> key(String path) {
+        return ResourceKey.create(Registries.RECIPE, id(path));
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(AED.MOD_ID, path);
     }
 }

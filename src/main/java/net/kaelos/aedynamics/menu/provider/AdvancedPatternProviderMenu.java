@@ -15,7 +15,7 @@ import appeng.menu.slot.AppEngSlot;
 import appeng.menu.slot.RestrictedInputSlot;
 import net.kaelos.aedynamics.AED;
 import net.kaelos.aedynamics.helper.provider.AdvancedPatternProviderLogic;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 public class AdvancedPatternProviderMenu extends AEBaseMenu {
     public static final MenuType<AdvancedPatternProviderMenu> TYPE = MenuTypeBuilder
             .create((id, inv, host) -> new AdvancedPatternProviderMenu(id, inv, host), PatternProviderLogicHost.class)
-            .buildUnregistered(ResourceLocation.fromNamespaceAndPath(AED.MOD_ID, "advanced_pattern_provider"));
+            .buildUnregistered(Identifier.fromNamespaceAndPath(AED.MOD_ID, "advanced_pattern_provider"));
 
     protected final AdvancedPatternProviderLogic logic;
     @Nullable private final IUpgradeableObject upgradeableHost;

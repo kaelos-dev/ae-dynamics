@@ -3,16 +3,16 @@ package net.kaelos.aedynamics.compat.jei;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.kaelos.aedynamics.compat.avaritia.ExtremeRecipeHelper;
 import net.kaelos.aedynamics.menu.ExtremePatternTerminalMenu;
 import net.kaelos.aedynamics.network.ExtremePatternTransferPacket;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class ExtremePatternTransferHandler<R> implements IRecipeTransferHandler<ExtremePatternTerminalMenu, R> {
-    private final RecipeType<R> recipeType;
+    private final IRecipeType<R> recipeType;
 
-    public ExtremePatternTransferHandler(RecipeType<R> recipeType) {
+    public ExtremePatternTransferHandler(IRecipeType<R> recipeType) {
         this.recipeType = recipeType;
     }
 
@@ -39,12 +39,13 @@ public class ExtremePatternTransferHandler<R> implements IRecipeTransferHandler<
     }
 
     @Override
-    public @NotNull RecipeType<R> getRecipeType() {
+    public @NotNull IRecipeType<R> getRecipeType() {
         return recipeType;
     }
 
     @Override
     @Nullable
+    @SuppressWarnings("removal")
     public IRecipeTransferError transferRecipe(
             @NotNull ExtremePatternTerminalMenu container,
             @NotNull R recipe,
@@ -72,7 +73,7 @@ public class ExtremePatternTransferHandler<R> implements IRecipeTransferHandler<
             }
         }
 
-        PacketDistributor.sendToServer(new ExtremePatternTransferPacket(container.containerId, gridItems));
+        ClientPacketDistributor.sendToServer(new ExtremePatternTransferPacket(container.containerId, gridItems));
         return null;
     }
 

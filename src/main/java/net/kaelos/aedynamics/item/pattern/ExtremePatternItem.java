@@ -12,15 +12,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class ExtremePatternItem extends EncodedPatternItem<ExtremePatternDetails> {
     public ExtremePatternItem(Properties properties) {
@@ -32,7 +34,7 @@ public class ExtremePatternItem extends EncodedPatternItem<ExtremePatternDetails
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flags) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flags) {
         var level = context.level();
         if (level == null) {
             return;
@@ -47,7 +49,7 @@ public class ExtremePatternItem extends EncodedPatternItem<ExtremePatternDetails
             var with = GuiText.With.text().copy().append(": ").withStyle(ChatFormatting.GRAY);
 
             var out = extreme.getPrimaryOutput();
-            lines.add(Component.empty().append(label).append(getTooltipEntryLine(out)));
+            lines.accept(Component.empty().append(label).append(getTooltipEntryLine(out)));
 
             Map<AEItemKey, Long> groupedInputs = new LinkedHashMap<>();
             for (var input : extreme.getInputs()) {
@@ -59,33 +61,36 @@ public class ExtremePatternItem extends EncodedPatternItem<ExtremePatternDetails
 
             boolean first = true;
             for (var entry : groupedInputs.entrySet()) {
-                lines.add(Component.empty()
+                lines.accept(Component.empty()
                         .append(first ? with : and)
                         .append(getTooltipEntryLine(new GenericStack(entry.getKey(), entry.getValue()))));
                 first = false;
             }
         } else {
-            lines.add(GuiText.InvalidPattern.text().copy().withStyle(ChatFormatting.RED));
+            lines.accept(GuiText.InvalidPattern.text().copy().withStyle(ChatFormatting.RED));
         }
     }
 
-    public ItemStack encode(ResourceLocation recipeId, ItemStack[] gridInputs, ItemStack output, HolderLookup.Provider registries) {
+    public ItemStack encode(Identifier recipeId, ItemStack[] gridInputs, ItemStack output, HolderLookup.Provider registries) {
         ItemStack stack = new ItemStack(this);
         CompoundTag tag = new CompoundTag();
         tag.putString(ExtremePatternDetails.NBT_RECIPE, recipeId.toString());
 
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
         ListTag inList = new ListTag();
         for (int slot = 0; slot < Math.min(gridInputs.length, ExtremeRecipeHelper.GRID_SLOTS); slot++) {
             ItemStack input = gridInputs[slot];
             if (!input.isEmpty()) {
-                CompoundTag itemTag = (CompoundTag) input.copyWithCount(1).save(registries);
-                itemTag.putInt(ExtremePatternDetails.NBT_SLOT, slot);
-                inList.add(itemTag);
+                var encoded = ItemStack.CODEC.encodeStart(ops, input.copyWithCount(1)).result();
+                if (encoded.isPresent() && encoded.get() instanceof CompoundTag itemTag) {
+                    itemTag.putInt(ExtremePatternDetails.NBT_SLOT, slot);
+                    inList.add(itemTag);
+                }
             }
         }
 
         tag.put(ExtremePatternDetails.NBT_INPUTS, inList);
-        tag.put(ExtremePatternDetails.NBT_OUTPUT, output.save(registries));
+        ItemStack.CODEC.encodeStart(ops, output).result().ifPresent(outTag -> tag.put(ExtremePatternDetails.NBT_OUTPUT, outTag));
         stack.set(ModDataComponents.EXTREME_PATTERN_DATA.get(), CustomData.of(tag));
         return stack;
     }

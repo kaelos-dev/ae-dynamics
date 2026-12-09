@@ -10,13 +10,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 public class ExtremeMolecularAssemblerBlock extends AEBaseEntityBlock<ExtremeMolecularAssemblerBlockEntity> {
-    public ExtremeMolecularAssemblerBlock() {
-        super(metalProps().noOcclusion());
+    public ExtremeMolecularAssemblerBlock(BlockBehaviour.Properties props) {
+        super(metalProps(props).noOcclusion());
     }
 
     @Override
@@ -26,7 +27,7 @@ public class ExtremeMolecularAssemblerBlock extends AEBaseEntityBlock<ExtremeMol
             if (!level.isClientSide()) {
                 MenuOpener.open(ExtremeMolecularAssemblerMenu.TYPE, player, MenuLocators.forBlockEntity(be));
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
 
         return InteractionResult.PASS;

@@ -9,8 +9,9 @@ import net.kaelos.aedynamics.definitions.ModDataComponents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -30,7 +31,8 @@ public class ExtremePatternDetails implements IPatternDetails {
     public static final String NBT_SLOT = "slot";
 
     private final AEItemKey definition;
-    private final ResourceLocation recipeId;
+    private final Identifier recipeId;
+    @Nullable
     private final Recipe<CraftingInput> recipe;
     private final int[] inputSlots;
     private final IInput[] inputs;
@@ -40,26 +42,36 @@ public class ExtremePatternDetails implements IPatternDetails {
         this.definition = Objects.requireNonNull(definition, "definition");
         CustomData customData = definition.get(ModDataComponents.EXTREME_PATTERN_DATA.get());
         CompoundTag tag = customData != null ? customData.copyTag() : null;
-        if (tag == null || !tag.contains(NBT_RECIPE, Tag.TAG_STRING)) {
+        String recipeStr = tag != null ? tag.getString(NBT_RECIPE).orElse("") : "";
+        if (tag == null || recipeStr.isEmpty()) {
             throw new IllegalArgumentException("Missing recipe id in extreme pattern data");
         }
 
-        this.recipeId = ResourceLocation.tryParse(tag.getString(NBT_RECIPE));
-        this.recipe = ExtremeRecipeHelper.findRecipeById(level, this.recipeId)
-                .orElseThrow(() -> new IllegalStateException("Unknown extreme crafting recipe: " + this.recipeId));
+        this.recipeId = Identifier.tryParse(recipeStr);
+        if (level instanceof ServerLevel) {
+            this.recipe = ExtremeRecipeHelper.findRecipeById(level, this.recipeId)
+                    .orElseThrow(() -> new IllegalStateException("Unknown extreme crafting recipe: " + this.recipeId));
+        } else {
+            this.recipe = null;
+        }
 
-        ListTag inList = tag.getList(NBT_INPUTS, Tag.TAG_COMPOUND);
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        ListTag inList = tag.getListOrEmpty(NBT_INPUTS);
         List<Integer> slotList = new ArrayList<>();
         List<IInput> inputList = new ArrayList<>();
 
         for (int i = 0; i < inList.size(); i++) {
-            CompoundTag entry = inList.getCompound(i);
-            int slot = entry.getInt(NBT_SLOT);
+            var entryOpt = inList.getCompound(i);
+            if (entryOpt.isEmpty()) {
+                continue;
+            }
+            CompoundTag entry = entryOpt.get();
+            int slot = entry.getIntOr(NBT_SLOT, -1);
             if (slot < 0 || slot >= ExtremeRecipeHelper.GRID_SLOTS) {
                 continue;
             }
 
-            ItemStack stack = ItemStack.parseOptional(level.registryAccess(), entry);
+            ItemStack stack = ItemStack.CODEC.parse(ops, entry).result().orElse(ItemStack.EMPTY);
             if (stack.isEmpty()) {
                 continue;
             }
@@ -80,9 +92,11 @@ public class ExtremePatternDetails implements IPatternDetails {
         this.inputSlots = slotList.stream().mapToInt(Integer::intValue).toArray();
         this.inputs = inputList.toArray(IInput[]::new);
 
-        ItemStack outStack = ItemStack.parseOptional(level.registryAccess(), tag.getCompound(NBT_OUTPUT));
-        if (outStack.isEmpty()) {
-            outStack = this.recipe.getResultItem(level.registryAccess()).copy();
+        ItemStack outStack = tag.getCompound(NBT_OUTPUT)
+                .flatMap(outTag -> ItemStack.CODEC.parse(ops, outTag).result())
+                .orElse(ItemStack.EMPTY);
+        if (outStack.isEmpty() && this.recipe != null) {
+            outStack = ExtremeRecipeHelper.assembleRecipe(this.recipe, ExtremeRecipeHelper.createGridContainer(), level);
         }
 
         AEItemKey outKey = AEItemKey.of(outStack);
@@ -118,10 +132,16 @@ public class ExtremePatternDetails implements IPatternDetails {
     }
 
     public ItemStack assemble(CraftingContainer container, Level level) {
+        if (this.recipe == null) {
+            return ItemStack.EMPTY;
+        }
         return ExtremeRecipeHelper.assembleRecipe(this.recipe, container, level);
     }
 
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer container) {
+        if (this.recipe == null) {
+            return NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
+        }
         return ExtremeRecipeHelper.getRemainingItems(this.recipe, container);
     }
 
